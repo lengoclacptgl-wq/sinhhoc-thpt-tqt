@@ -244,6 +244,124 @@
     [id^="anchor-"] {
       scroll-margin-top: 9.5rem;
     }
+
+    /* ===================== HEADER BANNER ===================== */
+    .site-header-banner {
+      width: 100%;
+      background: linear-gradient(90deg, #f8fcfb 0%, #f8fcfb 49%, #135860 51%, #135860 100%);
+      border-bottom: 3px solid #0d7a5f;
+      overflow: hidden;
+      line-height: 0;
+      box-shadow: 0 2px 10px rgba(13, 122, 95, 0.14);
+    }
+    .site-header-banner-inner {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .site-header-banner-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 280px;
+      object-fit: cover;
+      object-position: center;
+      image-rendering: -webkit-optimize-contrast;
+    }
+
+    /* ===================== FOOTER TICKER BAR ===================== */
+    .site-ticker-footer {
+      width: 100%;
+      background-color: #f4fbf8;
+      color: #0d7a5f;
+      border-top: 2.5px solid #0d7a5f;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 14pt;
+      font-weight: 700;
+      line-height: 1.4;
+      display: flex;
+      align-items: stretch;
+      overflow: hidden;
+      box-shadow: 0 -2px 10px rgba(13, 122, 95, 0.08);
+      margin-top: auto;
+    }
+    .site-ticker-clock {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.25rem;
+      background-color: #0d7a5f;
+      color: #ffffff;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 14pt;
+      font-weight: 700;
+      white-space: nowrap;
+      position: relative;
+      z-index: 2;
+      box-shadow: 4px 0 12px rgba(13, 122, 95, 0.18);
+    }
+    .site-ticker-marquee {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      position: relative;
+      padding: 0.65rem 0;
+      background-color: #f4fbf8;
+    }
+    .site-ticker-track {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      will-change: transform;
+      animation: bioTickerScroll 34s linear infinite;
+    }
+    .site-ticker-marquee:hover .site-ticker-track,
+    .site-ticker-marquee:focus-within .site-ticker-track {
+      animation-play-state: paused;
+    }
+    .site-ticker-group {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .site-ticker-item {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      color: #0d7a5f;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 14pt;
+      font-weight: 700;
+      padding: 0 2.5rem;
+    }
+    .site-ticker-sep {
+      color: rgba(13, 122, 95, 0.45);
+      user-select: none;
+    }
+    @keyframes bioTickerScroll {
+      0% {
+        transform: translate3d(0, 0, 0);
+      }
+      100% {
+        transform: translate3d(-50%, 0, 0);
+      }
+    }
+    @media (max-width: 640px) {
+      .site-ticker-footer {
+        flex-direction: column;
+      }
+      .site-ticker-clock {
+        justify-content: center;
+        padding: 0.5rem 0.9rem;
+        box-shadow: 0 2px 6px rgba(13, 122, 95, 0.15);
+      }
+      .site-ticker-marquee {
+        padding: 0.55rem 0;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
@@ -251,8 +369,19 @@
   <!-- ===================== TOAST NOTIFICATIONS ===================== -->
   <div id="toastContainer" aria-live="polite"></div>
 
+  <!-- ===================== HEADER BANNER ===================== -->
+  <div id="siteHeaderBanner" class="site-header-banner">
+    <div class="site-header-banner-inner">
+      <img
+        src="./banner-sinhhoc.png"
+        alt="Tổ Sinh học - Công nghệ | Trường THPT Trần Quốc Tuấn — Hệ thống Ôn tập và Kiểm tra trực tuyến Sinh học THPT"
+        class="site-header-banner-img"
+      />
+    </div>
+  </div>
+
   <!-- ===================== LOGIN SCREEN ===================== -->
-  <section id="loginScreen" class="min-h-screen flex flex-col lg:flex-row">
+  <section id="loginScreen" class="flex-1 flex flex-col lg:flex-row">
     <!-- Left Branding Panel -->
     <div class="login-hero-bg text-white lg:w-5/12 xl:w-1/2 p-8 sm:p-12 lg:p-14 flex flex-col justify-between relative overflow-hidden">
       <div class="relative z-10">
@@ -405,7 +534,7 @@
   </section>
 
   <!-- ===================== MAIN APPLICATION SHELL ===================== -->
-  <div id="appShell" class="hidden min-h-screen flex flex-col">
+  <div id="appShell" class="hidden flex-1 flex flex-col">
     <!-- Top Sticky Header -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
       <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -1085,6 +1214,37 @@
       </section>
     </div>
   </div>
+
+  <!-- ===================== FOOTER TICKER BAR ===================== -->
+  <footer id="siteTickerFooter" class="site-ticker-footer" role="contentinfo">
+    <div class="site-ticker-clock" aria-live="off" title="Thời gian thực">
+      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"></path>
+      </svg>
+      <span id="liveVnClockText">Đang cập nhật thời gian...</span>
+    </div>
+    <div class="site-ticker-marquee" title="Di chuột vào để tạm dừng dòng chữ chạy">
+      <div class="site-ticker-track">
+        <div class="site-ticker-group">
+          <span class="site-ticker-item">🧬 Tự học chủ động – Luyện đề bứt phá – Chinh phục Sinh học THPT.</span>
+          <span class="site-ticker-sep" aria-hidden="true">•</span>
+          <span class="site-ticker-item">🌿 Vững kiến thức – Chắc kỹ năng – Tự tin bứt phá mọi kỳ thi.</span>
+          <span class="site-ticker-sep" aria-hidden="true">•</span>
+          <span class="site-ticker-item">🔬 Ôn luyện mọi lúc – Đánh giá tức thì – Bứt phá điểm số.</span>
+          <span class="site-ticker-sep" aria-hidden="true">•</span>
+        </div>
+        <div class="site-ticker-group" aria-hidden="true">
+          <span class="site-ticker-item">🧬 Tự học chủ động – Luyện đề bứt phá – Chinh phục Sinh học THPT.</span>
+          <span class="site-ticker-sep">•</span>
+          <span class="site-ticker-item">🌿 Vững kiến thức – Chắc kỹ năng – Tự tin bứt phá mọi kỳ thi.</span>
+          <span class="site-ticker-sep">•</span>
+          <span class="site-ticker-item">🔬 Ôn luyện mọi lúc – Đánh giá tức thì – Bứt phá điểm số.</span>
+          <span class="site-ticker-sep">•</span>
+        </div>
+      </div>
+    </div>
+  </footer>
 
   <!-- ===================== MODALS ===================== -->
   <!-- Exam Bank Confirm Submit Modal -->
@@ -7773,9 +7933,28 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
     }
 
     /* =========================================================================
-       10. KHỞI CHẠY ỨNG DỤNG
+       10. ĐỒNG HỒ THỜI GIAN THỰC FOOTER & KHỞI CHẠY ỨNG DỤNG
        ========================================================================= */
+    function initFooterVnClock() {
+      const clockEl = document.getElementById("liveVnClockText");
+      if (!clockEl) return;
+      const vnDays = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+      const updateClock = () => {
+        const now = new Date();
+        const dayName = vnDays[now.getDay()];
+        const dd = String(now.getDate()).padStart(2, "0");
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const yyyy = now.getFullYear();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const min = String(now.getMinutes()).padStart(2, "0");
+        clockEl.textContent = `${dayName}, ${dd}/${mm}/${yyyy} - ${hh}:${min}`;
+      };
+      updateClock();
+      setInterval(updateClock, 1000);
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
+      initFooterVnClock();
       populateStudentLoginDropdowns();
 
       StorageEngine.init((changeType) => {
