@@ -45,6 +45,10 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <!-- SheetJS / XLSX CDN -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Mammoth.js CDN (Word .docx parser) -->
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <!-- PDF.js CDN (PDF .pdf parser) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <!-- Firebase Compat SDK CDN (Realtime Database) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -308,33 +312,35 @@
 
         <!-- Student Login Form -->
         <form id="studentLoginForm" onsubmit="handleStudentLogin(event)" class="space-y-4">
-          <div>
-            <label for="studentNameInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Họ và tên học sinh <span class="text-rose-500">*</span></label>
-            <input id="studentNameInput" type="text" required placeholder="Ví dụ: Nguyễn Minh Anh"
-              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm transition" />
+          <div id="studentListSyncNotice" class="hidden text-xs bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <span id="studentListSyncText">Đã tải danh sách học sinh từ hệ thống.</span>
           </div>
 
-          <div class="grid grid-cols-2 gap-3.5">
-            <div>
-              <label for="studentGradeSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">Khối lớp <span class="text-rose-500">*</span></label>
-              <select id="studentGradeSelect" onchange="populateClassOptions()"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm bg-white transition">
-                <option value="12" selected>Khối 12</option>
-                <option value="11">Khối 11</option>
-                <option value="10">Khối 10</option>
-              </select>
-            </div>
-            <div>
-              <label for="studentClassSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">Lớp <span class="text-rose-500">*</span></label>
-              <select id="studentClassSelect"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm bg-white transition">
-              </select>
-            </div>
+          <div>
+            <label for="studentClassSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">1. Chọn Lớp <span class="text-rose-500">*</span></label>
+            <select id="studentClassSelect" onchange="onLoginClassChange()" required
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm bg-white font-medium transition">
+              <option value="">-- Chọn Lớp --</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="studentNameSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">2. Chọn Họ và tên <span class="text-rose-500">*</span></label>
+            <select id="studentNameSelect" onchange="onLoginStudentNameSelectChange()"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm bg-white font-medium transition">
+              <option value="">-- Chọn Họ và tên --</option>
+            </select>
+          </div>
+
+          <div id="studentManualNameWrap" class="hidden">
+            <label for="studentNameInput" class="block text-xs font-semibold text-slate-600 mb-1">Hoặc nhập Họ và tên (khi lớp chưa có trong danh sách Excel) <span class="text-rose-500">*</span></label>
+            <input id="studentNameInput" type="text" placeholder="Ví dụ: Nguyễn Minh Anh"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm transition" />
           </div>
 
           <button type="submit"
             class="w-full mt-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
-            <span>Vào phòng học ngay</span>
+            <span>Vào phòng học &amp; Bắt đầu làm bài</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
           </button>
 
@@ -432,35 +438,67 @@
     </header>
 
     <!-- ===================== STUDENT PORTAL ===================== -->
-    <div id="studentPortal" class="hidden flex-1 max-w-[1440px] w-full mx-auto flex relative">
-      <!-- Mobile Backdrop -->
-      <div id="mobileSidebarBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
-
-      <!-- Hierarchical 2-Tier Sidebar -->
-      <aside id="studentSidebar"
-        class="fixed lg:sticky top-16 left-0 z-30 h-[calc(100vh-4rem)] w-80 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
-        <!-- Grade Tabs -->
-        <div class="p-4 border-b border-slate-200">
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Chọn Khối lớp</div>
-          <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
-            <button onclick="selectStudentGrade('10')" id="gradeTab10" class="grade-tab py-1.5 rounded-lg text-xs font-bold transition">Sinh 10</button>
-            <button onclick="selectStudentGrade('11')" id="gradeTab11" class="grade-tab py-1.5 rounded-lg text-xs font-bold transition">Sinh 11</button>
-            <button onclick="selectStudentGrade('12')" id="gradeTab12" class="grade-tab py-1.5 rounded-lg text-xs font-bold transition">Sinh 12</button>
+    <div id="studentPortal" class="hidden flex-1 max-w-[1440px] w-full mx-auto p-4 sm:p-6 lg:p-8">
+      <!-- Hierarchical 3-Level Lesson Dropdown Bar -->
+      <div class="bg-white rounded-2xl border border-emerald-200/80 shadow-sm p-4 sm:p-5 mb-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            </span>
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Danh mục bài học Sinh học THPT</h2>
+              <p class="text-[11px] text-slate-500">Chọn nhanh theo thứ tự Khối &rarr; Chương &rarr; Tên bài học</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-600">
+            <span>Đã hoàn thành đề:</span>
+            <span id="studentCompletedCount" class="font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">0 bài</span>
           </div>
         </div>
 
-        <!-- Chapter & Lesson Tree -->
-        <div id="curriculumTree" class="flex-1 overflow-y-auto p-3 space-y-2.5"></div>
-
-        <!-- Student Summary Footer -->
-        <div class="p-3.5 border-t border-slate-200 bg-slate-50/80 text-xs text-slate-600 flex items-center justify-between">
-          <span>Đã hoàn thành đề:</span>
-          <span id="studentCompletedCount" class="font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">0 bài</span>
+        <!-- 3 Horizontal Dropdowns: Khối -> Chương -> Tên bài học -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label for="studentGradeDropdown" class="block text-xs font-bold text-emerald-800 mb-1.5">1. Chọn Khối</label>
+            <select id="studentGradeDropdown" onchange="onStudentGradeChange(this.value)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm bg-white font-semibold text-slate-800 transition">
+              <option value="10">Sinh học 10</option>
+              <option value="11">Sinh học 11</option>
+              <option value="12">Sinh học 12</option>
+            </select>
+          </div>
+          <div>
+            <label for="studentChapterDropdown" class="block text-xs font-bold text-emerald-800 mb-1.5">2. Chọn Chương</label>
+            <select id="studentChapterDropdown" onchange="onStudentChapterChange(this.value)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm bg-white font-semibold text-slate-800 transition">
+            </select>
+          </div>
+          <div>
+            <label for="studentLessonDropdown" class="block text-xs font-bold text-emerald-800 mb-1.5">3. Chọn Tên bài học</label>
+            <select id="studentLessonDropdown" onchange="onStudentLessonChange(this.value)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm bg-white font-semibold text-slate-800 transition">
+            </select>
+          </div>
         </div>
-      </aside>
+
+        <!-- Quick Content Switcher Dropdown (Below 3 Dropdowns) -->
+        <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 flex-1">
+            <label for="studentSectionDropdown" class="text-xs font-bold text-slate-700 whitespace-nowrap">Chuyển nhanh nội dung bài đang mở:</label>
+            <select id="studentSectionDropdown" onchange="switchLessonTab(this.value)"
+              class="w-full sm:w-80 px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50/70 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm font-bold text-emerald-900 transition">
+              <option value="theory">1. Lý thuyết &amp; Flashcard</option>
+              <option value="practice">2. Vận dụng</option>
+              <option value="exam">3. Đề ôn tập</option>
+            </select>
+          </div>
+          <div id="studentBestScoreBadge" class="hidden text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl whitespace-nowrap"></div>
+        </div>
+      </div>
 
       <!-- Main Lesson Content -->
-      <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+      <main class="min-w-0">
         <!-- Lesson Breadcrumb & Title -->
         <div id="lessonHeaderCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 mb-5">
           <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-emerald-700 mb-2">
@@ -471,22 +509,22 @@
           <h2 id="lessonMainTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Đang tải bài học...</h2>
           <p id="lessonSubtitle" class="text-sm text-slate-600 mt-1.5"></p>
 
-          <!-- 3-Part Lesson Navigation Tabs -->
+          <!-- 3-Part Lesson Navigation Tabs (Synced with Dropdown) -->
           <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap gap-2" role="tablist">
             <button onclick="switchLessonTab('theory')" id="lessonTabTheory"
               class="lesson-part-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
               <span class="w-5 h-5 rounded-md bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center justify-center">1</span>
-              <span>Hệ thống kiến thức</span>
+              <span>Lý thuyết &amp; Flashcard</span>
             </button>
             <button onclick="switchLessonTab('practice')" id="lessonTabPractice"
               class="lesson-part-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
               <span class="w-5 h-5 rounded-md bg-teal-100 text-teal-700 text-xs font-bold flex items-center justify-center">2</span>
-              <span>Ôn tập vận dụng</span>
+              <span>Vận dụng</span>
             </button>
             <button onclick="switchLessonTab('exam')" id="lessonTabExam"
               class="lesson-part-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
               <span class="w-5 h-5 rounded-md bg-amber-100 text-amber-800 text-xs font-bold flex items-center justify-center">3</span>
-              <span>Đề ôn luyện (QĐ 764 / CV 7991)</span>
+              <span>Đề ôn tập</span>
             </button>
           </div>
         </div>
@@ -667,47 +705,275 @@
             </table>
           </div>
         </div>
+
+        <!-- Student Submission Status Panel (Đã nộp bài / Chưa nộp bài theo Lớp) -->
+        <div class="bg-white rounded-2xl border border-emerald-200/80 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-200 flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-emerald-50/40">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-bold text-slate-900 text-base">Theo dõi Học sinh Đã nộp bài / Chưa nộp bài theo Lớp</h3>
+                <span id="submissionStudentCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 học sinh</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Đối chiếu tự động từ Danh sách học sinh (Excel / Firebase <code class="font-mono">bio_tqt/students</code>) với kết quả nộp bài trực tiếp</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select id="submissionClassFilter" onchange="renderSubmissionStatusPanel()"
+                class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:border-emerald-500 outline-none">
+                <option value="ALL">Tất cả các lớp</option>
+              </select>
+
+              <select id="submissionLessonFilter" onchange="renderSubmissionStatusPanel()"
+                class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:border-emerald-500 outline-none max-w-[220px]">
+                <option value="ALL">Tất cả bài thi</option>
+              </select>
+
+              <select id="submissionStatusFilter" onchange="renderSubmissionStatusPanel()"
+                class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:border-emerald-500 outline-none">
+                <option value="ALL">Tất cả trạng thái</option>
+                <option value="SUBMITTED">Chỉ hiện Đã nộp bài</option>
+                <option value="NOT_SUBMITTED">Chỉ hiện Chưa nộp bài</option>
+              </select>
+
+              <button onclick="exportSubmissionStatusToExcel()"
+                class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>Xuất Excel Đã nộp / Chưa nộp</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Summary Pills -->
+          <div id="submissionStatusSummary" class="px-5 py-3 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center gap-3 text-xs">
+            <span class="font-semibold text-slate-600">Chưa có danh sách học sinh. Hãy vào tab <strong>Live CMS</strong> và bấm <strong>"Cập nhật DS Học sinh (Excel)"</strong>.</span>
+          </div>
+
+          <div class="overflow-x-auto max-h-[420px] overflow-y-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead class="sticky top-0 z-10">
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4 font-semibold w-14 text-center">STT</th>
+                  <th class="py-3 px-4 font-semibold">Họ và tên</th>
+                  <th class="py-3 px-4 font-semibold">Lớp</th>
+                  <th class="py-3 px-4 font-semibold text-center">Trạng thái</th>
+                  <th class="py-3 px-4 font-semibold text-center">Số lượt nộp</th>
+                  <th class="py-3 px-4 font-semibold text-center">Điểm cao nhất</th>
+                  <th class="py-3 px-4 font-semibold">Thời gian nộp gần nhất</th>
+                </tr>
+              </thead>
+              <tbody id="submissionStatusTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- Teacher Tab 1: Live CMS -->
-      <section id="teacherCmsSection" class="hidden animate-fade-in">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Left: Lesson Selector & CRUD -->
-          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 h-fit">
-            <div class="flex items-center justify-between mb-4">
-              <h3 class="font-bold text-slate-900">Danh mục bài học</h3>
+      <section id="teacherCmsSection" class="hidden space-y-5 animate-fade-in">
+        <!-- Top CMS Toolbar + Hierarchical 3-Level Dropdown Selector -->
+        <div class="bg-white rounded-2xl border border-emerald-200/80 shadow-sm p-5 space-y-4">
+          <!-- Action Toolbar -->
+          <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+            <div>
+              <h3 class="font-extrabold text-slate-900 text-base">Danh mục bài học &amp; Công cụ nhập liệu (Live CMS)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Chọn bài học bằng Menu thả xuống phân cấp bên dưới để chỉnh sửa, hoặc nhập tự động từ Word/PDF &amp; Excel.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
               <button onclick="cmsCreateNewLesson()"
-                class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-                + Thêm bài mới
+                class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                <span>+ Thêm bài mới</span>
               </button>
-            </div>
 
-            <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl mb-4">
-              <button onclick="cmsSelectGrade('10')" id="cmsGrade10" class="py-1.5 rounded-lg text-xs font-bold transition">Khối 10</button>
-              <button onclick="cmsSelectGrade('11')" id="cmsGrade11" class="py-1.5 rounded-lg text-xs font-bold transition">Khối 11</button>
-              <button onclick="cmsSelectGrade('12')" id="cmsGrade12" class="py-1.5 rounded-lg text-xs font-bold transition">Khối 12</button>
-            </div>
+              <button onclick="cmsDeleteSelectedLesson()" id="cmsDeleteSelectedBtn"
+                class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition inline-flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                <span>Xóa bài đang chọn</span>
+              </button>
 
-            <div id="cmsLessonList" class="space-y-2 max-h-[540px] overflow-y-auto pr-1"></div>
+              <label class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>Nhập từ Word / PDF</span>
+                <input type="file" id="wordPdfImportInput" accept=".docx,.pdf" onchange="handleWordPdfImport(event)" class="hidden" />
+              </label>
 
-            <div class="mt-4 pt-4 border-t border-slate-200">
+              <button type="button" onclick="openWordPdfGuideModal()" title="Xem hướng dẫn định dạng file Word / PDF"
+                class="px-2.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold transition">
+                Mẫu Word/PDF
+              </button>
+
+              <label class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span>Cập nhật DS Học sinh (Excel)</span>
+                <input type="file" id="studentExcelImportInput" accept=".xlsx,.xls" onchange="handleStudentExcelImport(event)" class="hidden" />
+              </label>
+
+              <button type="button" onclick="openStudentListModal()" id="cmsStudentCountBtn"
+                class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                DS HS (0)
+              </button>
+
               <button onclick="resetToFactorySampleData()"
-                class="w-full py-2 px-3 rounded-xl text-xs font-semibold text-slate-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 transition">
-                Khôi phục dữ liệu mẫu mặc định
+                class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 transition">
+                Khôi phục mẫu
               </button>
             </div>
           </div>
 
-          <!-- Right: Live Lesson Editor -->
-          <div id="cmsEditorContainer" class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-            <!-- Dynamically rendered by JS -->
+          <!-- 3 Horizontal Hierarchical Dropdowns: Khối -> Chương -> Tên bài học -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label for="cmsGradeDropdown" class="block text-xs font-bold text-emerald-800 mb-1.5">1. Chọn Khối</label>
+              <select id="cmsGradeDropdown" onchange="onCmsGradeChange(this.value)"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm bg-white font-semibold text-slate-800 transition">
+                <option value="10">Sinh học 10</option>
+                <option value="11">Sinh học 11</option>
+                <option value="12">Sinh học 12</option>
+              </select>
+            </div>
+            <div>
+              <label for="cmsChapterDropdown" class="block text-xs font-bold text-emerald-800 mb-1.5">2. Chọn Chương</label>
+              <select id="cmsChapterDropdown" onchange="onCmsChapterChange(this.value)"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm bg-white font-semibold text-slate-800 transition">
+              </select>
+            </div>
+            <div>
+              <label for="cmsLessonDropdown" class="block text-xs font-bold text-emerald-800 mb-1.5">3. Chọn Tên bài học</label>
+              <select id="cmsLessonDropdown" onchange="onCmsLessonChange(this.value)"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm bg-white font-semibold text-slate-800 transition">
+              </select>
+            </div>
           </div>
+
+          <!-- Quick Content Switcher Dropdown (Below 3 Dropdowns) -->
+          <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 flex-1">
+              <label for="cmsSectionDropdown" class="text-xs font-bold text-slate-700 whitespace-nowrap">Chuyển nhanh mục biên tập:</label>
+              <select id="cmsSectionDropdown" onchange="switchCmsSubTab(this.value)"
+                class="w-full sm:w-80 px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50/70 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm font-bold text-emerald-900 transition">
+                <option value="part1">1. Lý thuyết &amp; Flashcard</option>
+                <option value="part2">2. Vận dụng</option>
+                <option value="part3">3. Đề ôn tập</option>
+              </select>
+            </div>
+            <div id="cmsLessonStatsBadge" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl whitespace-nowrap"></div>
+          </div>
+        </div>
+
+        <!-- Bottom: Full-Width Live Lesson Editor -->
+        <div id="cmsEditorContainer" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <!-- Dynamically rendered by JS -->
         </div>
       </section>
     </div>
   </div>
 
   <!-- ===================== MODALS ===================== -->
+  <!-- Word / PDF Import Template Guide Modal -->
+  <div id="wordPdfGuideModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-6">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Hướng dẫn cấu trúc tệp Word (.docx) / PDF (.pdf)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Hệ thống tự động tách nội dung, nhận diện câu hỏi, đáp án đúng (dấu * hoặc dòng Đáp án:) và điền sẵn vào khung biên tập.</p>
+        </div>
+        <button onclick="closeWordPdfGuideModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+
+      <pre id="wordPdfSampleTemplate" class="text-xs font-mono bg-slate-900 text-emerald-100 rounded-xl p-4 overflow-x-auto leading-relaxed whitespace-pre-wrap">[KHỐI] 12
+[CHƯƠNG] Chương 1: Di truyền học phân tử
+[TÊN BÀI] Bài 1: DNA và cơ chế tái bản DNA
+[LÝ THUYẾT]
+I. Cấu trúc phân tử DNA
+- DNA gồm 2 mạch polynucleotide xoắn kép song song, ngược chiều (3'-5' và 5'-3').
+- Liên kết theo nguyên tắc bổ sung: A liên kết T (2 liên kết H), G liên kết C (3 liên kết H).
+II. Cơ chế tái bản DNA
+- Diễn ra ở pha S kì trung gian theo nguyên tắc bổ sung và nguyên tắc bán bảo toàn.
+- Enzyme DNA polymerase tổng hợp mạch mới theo chiều 5' -> 3'.
+[FLASHCARD]
+Mặt trước: Enzyme nào nối các đoạn Okazaki? | Mặt sau: Enzyme DNA ligase.
+[VẬN DỤNG]
+Câu 1: Trong quá trình tái bản DNA, enzyme nào tổng hợp mạch polynucleotide mới theo chiều 5'→3'?
+A. Helicase
+*B. DNA polymerase
+C. RNA polymerase
+D. Ligase
+Giải thích: DNA polymerase lắp ráp nucleotide tự do theo chiều 5'→3'.
+[ĐỀ ÔN TẬP]
+PHẦN I. Trắc nghiệm nhiều lựa chọn
+Câu 1: Đơn phân cấu tạo nên DNA là:
+A. Amino acid
+B. Nucleotide
+C. Glucose
+D. Acid béo
+Đáp án: B
+Giải thích: DNA được cấu tạo theo nguyên tắc đa phân mà đơn phân là 4 loại nucleotide A, T, G, C.
+
+PHẦN II. Trắc nghiệm Đúng/Sai
+Câu 1: Một phân tử DNA có tổng số 3000 nucleotide, trong đó số nucleotide loại A chiếm 20%.
+a) Tổng số nucleotide loại A là 600. (Đúng)
+b) Số nucleotide loại G là 600. (Sai)
+c) Chiều dài của phân tử DNA là 5100 Å. (Đúng)
+d) Số liên kết hydrogen của DNA là 3600. (Sai)
+
+PHẦN III. Trắc nghiệm trả lời ngắn
+Câu 1: Một gene có 900 A và 600 G. Tính tổng số liên kết hydrogen của gene?
+Đáp án: 3600
+Đơn vị: liên kết
+Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <button onclick="copyWordPdfSampleTemplate()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+          Sao chép mẫu văn bản
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="downloadSampleWordTemplateTxt()" class="px-4 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold transition">
+            Tải tệp mẫu (.txt)
+          </button>
+          <button onclick="closeWordPdfGuideModal()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+            Đã hiểu
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student List Manager Modal -->
+  <div id="studentListModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-6">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Danh sách Học sinh đã đồng bộ (<code class="font-mono text-sm text-emerald-700">bio_tqt/students</code>)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">File Excel cần có 2 cột <strong>"Họ và tên"</strong> và <strong>"Lớp"</strong> (VD: 10A1, 10A2, 12A1, 12A5...).</p>
+        </div>
+        <button onclick="closeStudentListModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="modalStudentClassFilter" onchange="renderStudentListModalBody()"
+            class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white outline-none">
+            <option value="ALL">Tất cả các lớp</option>
+          </select>
+          <button onclick="downloadSampleStudentExcel()"
+            class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition">
+            Tải file Excel mẫu (.xlsx)
+          </button>
+        </div>
+        <label class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+          Tải lên file Excel mới (.xlsx, .xls)
+          <input type="file" accept=".xlsx,.xls" onchange="handleStudentExcelImport(event)" class="hidden" />
+        </label>
+      </div>
+
+      <div id="studentListModalBody" class="border border-slate-200 rounded-xl overflow-hidden max-h-[420px] overflow-y-auto"></div>
+
+      <div class="mt-4 flex justify-end">
+        <button onclick="closeStudentListModal()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Đóng</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Storage / Firebase Setup Guide Modal -->
   <div id="storageInfoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-6">
@@ -904,10 +1170,16 @@
     const LS_KEYS = {
       CURRICULUM: "bio_tqt_curriculum_v1",
       SCORES: "bio_tqt_scores_v1",
+      STUDENTS: "bio_tqt_students_v1",
       PRESENCE: "bio_tqt_presence_v1",
       DRAFT_PREFIX: "bio_tqt_exam_draft_",
       SESSION: "bio_tqt_session_v1"
     };
+
+    // Cấu hình PDF.js worker qua CDN
+    if (typeof pdfjsLib !== "undefined" && pdfjsLib.GlobalWorkerOptions) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
 
     /* =========================================================================
        2. BỘ DỮ LIỆU MẪU CHUẨN GDPT 2018 (SGK KẾT NỐI TRI THỨC VỚI CUỘC SỐNG)
@@ -1626,6 +1898,7 @@
         }
         AppState.curriculum = hydrateCurriculum764(this.readLocal(LS_KEYS.CURRICULUM, createDefaultCurriculum()));
         AppState.scores = this.readLocal(LS_KEYS.SCORES, createDefaultScores());
+        AppState.students = normalizeStudentList(this.readLocal(LS_KEYS.STUDENTS, []));
         AppState.onlineUsers = this.getLocalPresence();
 
         // Đồng bộ đa tab khi chạy Local Mode
@@ -1636,6 +1909,9 @@
           } else if (e.key === LS_KEYS.SCORES) {
             AppState.scores = this.readLocal(LS_KEYS.SCORES, createDefaultScores());
             this.onDataUpdate && this.onDataUpdate("scores");
+          } else if (e.key === LS_KEYS.STUDENTS) {
+            AppState.students = normalizeStudentList(this.readLocal(LS_KEYS.STUDENTS, []));
+            this.onDataUpdate && this.onDataUpdate("students");
           } else if (e.key === LS_KEYS.PRESENCE) {
             AppState.onlineUsers = this.getLocalPresence();
             this.onDataUpdate && this.onDataUpdate("presence");
@@ -1661,6 +1937,7 @@
 
         const currRef = this.db.ref("bio_tqt/curriculum");
         const scoresRef = this.db.ref("bio_tqt/scores");
+        const studentsRef = this.db.ref("bio_tqt/students");
         const presRef = this.db.ref("bio_tqt/presence");
 
         const onFbErr = (err) => {
@@ -1695,6 +1972,17 @@
           this.onDataUpdate && this.onDataUpdate("scores");
         }, onFbErr);
 
+        studentsRef.on("value", (snap) => {
+          const val = snap.val();
+          if (!val) {
+            AppState.students = [];
+          } else {
+            const list = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
+            AppState.students = normalizeStudentList(list);
+          }
+          this.onDataUpdate && this.onDataUpdate("students");
+        }, onFbErr);
+
         presRef.on("value", (snap) => {
           const val = snap.val() || {};
           AppState.onlineUsers = Object.values(val);
@@ -1721,6 +2009,17 @@
         this.onDataUpdate && this.onDataUpdate("curriculum");
       },
 
+      async saveStudents(students) {
+        const normalized = normalizeStudentList(students);
+        AppState.students = normalized;
+        if (this.mode === "firebase" && this.db) {
+          await this.db.ref("bio_tqt/students").set(normalized);
+        } else {
+          localStorage.setItem(LS_KEYS.STUDENTS, JSON.stringify(normalized));
+        }
+        this.onDataUpdate && this.onDataUpdate("students");
+      },
+
       async addScore(scoreRecord) {
         AppState.scores = [scoreRecord, ...AppState.scores.filter(s => s.id !== scoreRecord.id)];
         if (this.mode === "firebase" && this.db) {
@@ -1741,16 +2040,24 @@
         this.onDataUpdate && this.onDataUpdate("scores");
       },
 
-      async replaceAllData(curriculum, scores) {
+      async replaceAllData(curriculum, scores, students = null) {
         AppState.curriculum = curriculum;
         AppState.scores = scores;
+        if (Array.isArray(students)) {
+          AppState.students = normalizeStudentList(students);
+        }
         if (this.mode === "firebase" && this.db) {
           const mapObj = {};
           scores.forEach(s => { mapObj[s.id] = s; });
-          await this.db.ref("bio_tqt").update({ curriculum, scores: mapObj });
+          const payload = { curriculum, scores: mapObj };
+          if (Array.isArray(students)) payload.students = AppState.students;
+          await this.db.ref("bio_tqt").update(payload);
         } else {
           localStorage.setItem(LS_KEYS.CURRICULUM, JSON.stringify(curriculum));
           localStorage.setItem(LS_KEYS.SCORES, JSON.stringify(scores));
+          if (Array.isArray(students)) {
+            localStorage.setItem(LS_KEYS.STUDENTS, JSON.stringify(AppState.students));
+          }
         }
         this.onDataUpdate && this.onDataUpdate("all");
       },
@@ -1827,9 +2134,11 @@
       user: null,
       curriculum: [],
       scores: [],
+      students: [],
       onlineUsers: [],
       // Student state
       selectedGrade: "12",
+      selectedChapter: "",
       selectedLessonId: null,
       activeLessonTab: "theory", // "theory" | "practice" | "exam"
       flashcardMode: false,
@@ -1844,15 +2153,68 @@
       // Teacher state
       activeTeacherTab: "dashboard", // "dashboard" | "cms"
       cmsGrade: "12",
+      cmsChapter: "",
       cmsLessonId: null,
       cmsSubTab: "part1", // "part1" | "part2" | "part3"
       cmsDraftLesson: null,
+      cmsImportNotice: null,
       // Charts
       charts: {
         distribution: null,
         mostMissed: null
       }
     };
+
+    function inferGradeFromClass(className) {
+      const m = String(className || "").trim().match(/^(10|11|12)/);
+      return m ? m[1] : "12";
+    }
+
+    function compareClassNames(a, b) {
+      return String(a || "").localeCompare(String(b || ""), "vi", { numeric: true, sensitivity: "base" });
+    }
+
+    function normalizeStudentKey(className, name) {
+      const c = String(className || "").trim().toUpperCase().replace(/\s+/g, "");
+      const n = String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+      return `${c}|${n}`;
+    }
+
+    function normalizeStudentList(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      const seen = new Set();
+      const cleaned = [];
+      rawList.forEach((item, idx) => {
+        if (!item) return;
+        const name = String(item.name || item.fullName || item["Họ và tên"] || "").trim().replace(/\s+/g, " ");
+        const className = String(item.className || item.class || item["Lớp"] || "").trim().toUpperCase().replace(/\s+/g, "");
+        if (!name || !className) return;
+        const key = normalizeStudentKey(className, name);
+        if (seen.has(key)) return;
+        seen.add(key);
+        cleaned.push({
+          id: item.id || `st_${idx + 1}_${className.toLowerCase()}`,
+          name,
+          className,
+          grade: String(item.grade || inferGradeFromClass(className))
+        });
+      });
+      return cleaned.sort((a, b) => {
+        const clsCmp = compareClassNames(a.className, b.className);
+        if (clsCmp !== 0) return clsCmp;
+        return a.name.localeCompare(b.name, "vi", { sensitivity: "base" });
+      });
+    }
+
+    function getAllKnownClasses() {
+      const set = new Set();
+      (AppState.students || []).forEach(s => { if (s.className) set.add(s.className); });
+      (AppState.scores || []).forEach(s => { if (s.className) set.add(String(s.className).trim().toUpperCase()); });
+      if (set.size === 0) {
+        [...CLASS_LIST_BY_GRADE["10"], ...CLASS_LIST_BY_GRADE["11"], ...CLASS_LIST_BY_GRADE["12"]].forEach(c => set.add(c));
+      }
+      return Array.from(set).sort(compareClassNames);
+    }
 
     function escapeHTML(str) {
       if (str === null || str === undefined) return "";
@@ -2145,20 +2507,106 @@
       }
     }
 
+    function populateStudentLoginDropdowns() {
+      const classSel = document.getElementById("studentClassSelect");
+      const notice = document.getElementById("studentListSyncNotice");
+      const noticeText = document.getElementById("studentListSyncText");
+      if (!classSel) return;
+
+      const prevClass = classSel.value;
+      const students = AppState.students || [];
+      let classes = [];
+
+      if (students.length > 0) {
+        classes = Array.from(new Set(students.map(s => s.className))).sort(compareClassNames);
+        if (notice && noticeText) {
+          notice.classList.remove("hidden");
+          noticeText.textContent = `Đã đồng bộ ${students.length} học sinh (${classes.length} lớp). Chọn Lớp → Họ và tên để bắt đầu.`;
+        }
+      } else {
+        classes = [
+          ...CLASS_LIST_BY_GRADE["10"],
+          ...CLASS_LIST_BY_GRADE["11"],
+          ...CLASS_LIST_BY_GRADE["12"]
+        ].sort(compareClassNames);
+        if (notice) notice.classList.add("hidden");
+      }
+
+      classSel.innerHTML = `<option value="">-- Chọn Lớp --</option>` +
+        classes.map(c => `<option value="${escapeHTML(c)}">Lớp ${escapeHTML(c)}</option>`).join("");
+
+      if (prevClass && classes.includes(prevClass)) {
+        classSel.value = prevClass;
+      } else if (classes.length > 0) {
+        classSel.value = classes[0];
+      }
+
+      onLoginClassChange();
+    }
+
     function populateClassOptions() {
-      const grade = document.getElementById("studentGradeSelect").value;
-      const select = document.getElementById("studentClassSelect");
-      const classes = CLASS_LIST_BY_GRADE[grade] || [];
-      select.innerHTML = classes.map(c => `<option value="${c}">Lớp ${c}</option>`).join("");
+      populateStudentLoginDropdowns();
+    }
+
+    function onLoginClassChange() {
+      const classSel = document.getElementById("studentClassSelect");
+      const nameSel = document.getElementById("studentNameSelect");
+      const manualWrap = document.getElementById("studentManualNameWrap");
+      const manualInput = document.getElementById("studentNameInput");
+      if (!classSel || !nameSel) return;
+
+      const selectedClass = classSel.value;
+      const prevName = nameSel.value;
+      const studentsInClass = (AppState.students || []).filter(s => s.className === selectedClass);
+
+      if (studentsInClass.length > 0) {
+        nameSel.innerHTML = `<option value="">-- Chọn Họ và tên (${studentsInClass.length} học sinh) --</option>` +
+          studentsInClass.map(s => `<option value="${escapeHTML(s.name)}">${escapeHTML(s.name)}</option>`).join("") +
+          `<option value="__MANUAL__">+ Không thấy tên? Nhập thủ công...</option>`;
+        if (prevName && studentsInClass.some(s => s.name === prevName)) {
+          nameSel.value = prevName;
+        }
+        nameSel.disabled = false;
+        if (manualWrap) manualWrap.classList.add("hidden");
+        if (manualInput) manualInput.required = false;
+      } else {
+        nameSel.innerHTML = `<option value="__MANUAL__">-- Chưa có DS học sinh lớp này (Nhập tên bên dưới) --</option>`;
+        nameSel.value = "__MANUAL__";
+        nameSel.disabled = false;
+        if (manualWrap) manualWrap.classList.remove("hidden");
+        if (manualInput) manualInput.required = true;
+      }
+    }
+
+    function onLoginStudentNameSelectChange() {
+      const nameSel = document.getElementById("studentNameSelect");
+      const manualWrap = document.getElementById("studentManualNameWrap");
+      const manualInput = document.getElementById("studentNameInput");
+      if (!nameSel || !manualWrap || !manualInput) return;
+
+      const isManual = nameSel.value === "__MANUAL__";
+      manualWrap.classList.toggle("hidden", !isManual);
+      manualInput.required = isManual;
+      if (isManual) manualInput.focus();
     }
 
     function handleStudentLogin(event) {
       event.preventDefault();
-      const name = document.getElementById("studentNameInput").value.trim();
-      const grade = document.getElementById("studentGradeSelect").value;
-      const className = document.getElementById("studentClassSelect").value;
-      if (!name) return;
+      const className = (document.getElementById("studentClassSelect")?.value || "").trim();
+      const nameSelVal = (document.getElementById("studentNameSelect")?.value || "").trim();
+      const manualName = (document.getElementById("studentNameInput")?.value || "").trim();
+      const name = (nameSelVal && nameSelVal !== "__MANUAL__") ? nameSelVal : manualName;
 
+      if (!className) {
+        showToast("Vui lòng chọn Lớp trước khi vào phòng học.", "warning");
+        return;
+      }
+      if (!name) {
+        showToast("Vui lòng chọn hoặc nhập Họ và tên học sinh.", "warning");
+        return;
+      }
+
+      const grade = inferGradeFromClass(className);
       const user = {
         role: "student",
         name,
@@ -2171,7 +2619,7 @@
       sessionStorage.setItem(LS_KEYS.SESSION, JSON.stringify(user));
       StorageEngine.registerPresence(user, "Đang ôn kiến thức");
       enterApp();
-      showToast(`Chào mừng ${name} (${className}) vào phòng học Sinh học!`, "success");
+      showToast(`Chào mừng ${name} (Lớp ${className}) vào phòng học Sinh học!`, "success");
     }
 
     function handleTeacherLogin(event) {
@@ -2206,6 +2654,7 @@
       sessionStorage.removeItem(LS_KEYS.SESSION);
       document.getElementById("appShell").classList.add("hidden");
       document.getElementById("loginScreen").classList.remove("hidden");
+      populateStudentLoginDropdowns();
       showToast("Đã đăng xuất khỏi hệ thống.", "info");
     }
 
@@ -2216,7 +2665,8 @@
       const isStudent = AppState.user.role === "student";
       document.getElementById("studentPortal").classList.toggle("hidden", !isStudent);
       document.getElementById("teacherPortal").classList.toggle("hidden", isStudent);
-      document.getElementById("mobileMenuBtn").classList.toggle("hidden", !isStudent);
+      const mobileBtn = document.getElementById("mobileMenuBtn");
+      if (mobileBtn) mobileBtn.classList.add("hidden");
 
       // Header identity
       const initials = AppState.user.name.split(/\s+/).slice(-2).map(w => w[0]).join("").toUpperCase();
@@ -2233,98 +2683,149 @@
       }
     }
 
-    function toggleMobileSidebar(forceState) {
-      const sb = document.getElementById("studentSidebar");
-      const bd = document.getElementById("mobileSidebarBackdrop");
-      const isOpen = !sb.classList.contains("-translate-x-full");
-      const next = typeof forceState === "boolean" ? forceState : !isOpen;
-      sb.classList.toggle("-translate-x-full", !next);
-      bd.classList.toggle("hidden", !next);
+    function toggleMobileSidebar() {
+      // Giữ hàm tương thích nếu được gọi, giao diện đã chuyển sang Menu thả xuống phân cấp
     }
 
     /* =========================================================================
-       7. PHÂN HỆ HỌC TẬP CỦA HỌC SINH (2-TIER MENU + 3 PHẦN CHUYÊN SÂU)
+       7. PHÂN HỆ HỌC TẬP CỦA HỌC SINH (MENU THẢ XUỐNG PHÂN CẤP 3 CẤP + 3 PHẦN)
        ========================================================================= */
-    function selectStudentGrade(grade) {
-      AppState.selectedGrade = String(grade);
-      ["10", "11", "12"].forEach(g => {
-        const btn = document.getElementById("gradeTab" + g);
-        if (!btn) return;
-        btn.className = g === AppState.selectedGrade
-          ? "grade-tab py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white shadow-sm"
-          : "grade-tab py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900";
-      });
-
-      const lessonsInGrade = AppState.curriculum.filter(l => String(l.grade) === AppState.selectedGrade);
-      renderCurriculumTree(lessonsInGrade);
-
-      if (lessonsInGrade.length > 0) {
-        const currentStillValid = lessonsInGrade.some(l => l.id === AppState.selectedLessonId);
-        selectLesson(currentStillValid ? AppState.selectedLessonId : lessonsInGrade[0].id);
-      } else {
-        AppState.selectedLessonId = null;
-        document.getElementById("lessonMainTitle").textContent = `Chưa có bài học cho Khối ${grade}`;
-        document.getElementById("lessonSubtitle").textContent = "Giáo viên có thể thêm bài học mới ngay trong Cổng Giáo viên (Live CMS).";
-        document.getElementById("part1Container").innerHTML = "";
-        document.getElementById("part2Container").innerHTML = "";
-        document.getElementById("part3Container").innerHTML = "";
-      }
-    }
-
-    function renderCurriculumTree(lessonsInGrade) {
-      const tree = document.getElementById("curriculumTree");
-      if (!lessonsInGrade.length) {
-        tree.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Chưa có bài học nào trong khối này.</div>`;
-        return;
-      }
-
-      // Group by chapter
-      const chapterMap = new Map();
-      lessonsInGrade.forEach(l => {
-        const ch = l.chapter || "Chương chung";
-        if (!chapterMap.has(ch)) chapterMap.set(ch, []);
-        chapterMap.get(ch).push(l);
-      });
-
-      // Student completed lessons map
+    function getMyScoresByLesson() {
       const myScoresByLesson = {};
       if (AppState.user && AppState.user.role === "student") {
+        const myKey = normalizeStudentKey(AppState.user.className, AppState.user.name);
         AppState.scores.forEach(s => {
-          if (s.studentName === AppState.user.name && s.className === AppState.user.className) {
+          if (normalizeStudentKey(s.className, s.studentName) === myKey) {
             if (!myScoresByLesson[s.lessonId] || s.total > myScoresByLesson[s.lessonId]) {
               myScoresByLesson[s.lessonId] = s.total;
             }
           }
         });
       }
-      document.getElementById("studentCompletedCount").textContent = `${Object.keys(myScoresByLesson).length} bài`;
+      return myScoresByLesson;
+    }
 
-      let html = "";
-      chapterMap.forEach((lessons, chapterName) => {
-        html += `
-          <div class="rounded-xl border border-slate-200/80 bg-slate-50/60 overflow-hidden">
-            <div class="px-3 py-2 text-[11px] font-bold uppercase tracking-wide text-emerald-800 bg-emerald-50/70 border-b border-emerald-100">
-              ${escapeHTML(chapterName)}
-            </div>
-            <div class="p-1.5 space-y-1">
-              ${lessons.map(lesson => {
-                const active = lesson.id === AppState.selectedLessonId;
-                const bestScore = myScoresByLesson[lesson.id];
-                const examCount = (lesson.exam?.part1?.length || 0) + (lesson.exam?.part2?.length || 0) + (lesson.exam?.part3?.length || 0);
-                return `
-                  <button onclick="selectLesson('${lesson.id}'); toggleMobileSidebar(false);"
-                    class="w-full text-left px-3 py-2.5 rounded-lg transition text-xs ${active ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-700 hover:bg-white hover:shadow-sm'}">
-                    <div class="font-semibold leading-snug line-clamp-2">${escapeHTML(lesson.title)}</div>
-                    <div class="mt-1.5 flex items-center justify-between text-[11px] ${active ? 'text-emerald-100' : 'text-slate-400'}">
-                      <span>${examCount} câu đề thi</span>
-                      ${bestScore !== undefined ? `<span class="font-mono font-bold px-1.5 py-0.5 rounded ${active ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-700'}">${fmtScore(bestScore)}đ</span>` : ''}
-                    </div>
-                  </button>`;
-              }).join("")}
-            </div>
-          </div>`;
+    function selectStudentGrade(grade) {
+      AppState.selectedGrade = String(grade || "12");
+      const gradeSel = document.getElementById("studentGradeDropdown");
+      if (gradeSel) gradeSel.value = AppState.selectedGrade;
+
+      const lessonsInGrade = AppState.curriculum.filter(l => String(l.grade) === AppState.selectedGrade);
+      const chapters = [];
+      lessonsInGrade.forEach(l => {
+        const ch = l.chapter || "Chương chung";
+        if (!chapters.includes(ch)) chapters.push(ch);
       });
-      tree.innerHTML = html;
+
+      // Giữ chương hiện tại nếu vẫn hợp lệ với khối đang chọn
+      const currentLesson = lessonsInGrade.find(l => l.id === AppState.selectedLessonId);
+      if (currentLesson) {
+        AppState.selectedChapter = currentLesson.chapter || "Chương chung";
+      } else if (!chapters.includes(AppState.selectedChapter)) {
+        AppState.selectedChapter = chapters[0] || "";
+      }
+
+      renderStudentDropdowns();
+
+      const lessonsInChapter = lessonsInGrade.filter(l => (l.chapter || "Chương chung") === AppState.selectedChapter);
+      if (lessonsInChapter.length > 0) {
+        const currentStillValid = lessonsInChapter.some(l => l.id === AppState.selectedLessonId);
+        selectLesson(currentStillValid ? AppState.selectedLessonId : lessonsInChapter[0].id);
+      } else {
+        AppState.selectedLessonId = null;
+        document.getElementById("lessonGradeBadge").textContent = `Sinh học ${AppState.selectedGrade}`;
+        document.getElementById("lessonChapterBadge").textContent = "Chưa có chương";
+        document.getElementById("lessonMainTitle").textContent = `Chưa có bài học cho Khối ${AppState.selectedGrade}`;
+        document.getElementById("lessonSubtitle").textContent = "Giáo viên có thể thêm bài học mới ngay trong Cổng Giáo viên (Live CMS).";
+        document.getElementById("part1Container").innerHTML = "";
+        document.getElementById("part2Container").innerHTML = "";
+        document.getElementById("part3Container").innerHTML = "";
+        const bestBadge = document.getElementById("studentBestScoreBadge");
+        if (bestBadge) bestBadge.classList.add("hidden");
+      }
+    }
+
+    function onStudentGradeChange(grade) {
+      AppState.selectedChapter = "";
+      AppState.selectedLessonId = null;
+      selectStudentGrade(grade);
+    }
+
+    function onStudentChapterChange(chapter) {
+      AppState.selectedChapter = chapter;
+      const lessonsInChapter = AppState.curriculum.filter(
+        l => String(l.grade) === AppState.selectedGrade && (l.chapter || "Chương chung") === chapter
+      );
+      AppState.selectedLessonId = lessonsInChapter[0]?.id || null;
+      renderStudentDropdowns();
+      if (AppState.selectedLessonId) {
+        selectLesson(AppState.selectedLessonId);
+      }
+    }
+
+    function onStudentLessonChange(lessonId) {
+      if (!lessonId) return;
+      selectLesson(lessonId);
+    }
+
+    function renderStudentDropdowns() {
+      const gradeSel = document.getElementById("studentGradeDropdown");
+      const chapterSel = document.getElementById("studentChapterDropdown");
+      const lessonSel = document.getElementById("studentLessonDropdown");
+      const completedEl = document.getElementById("studentCompletedCount");
+      const bestBadge = document.getElementById("studentBestScoreBadge");
+      if (!gradeSel || !chapterSel || !lessonSel) return;
+
+      gradeSel.value = AppState.selectedGrade;
+      const lessonsInGrade = AppState.curriculum.filter(l => String(l.grade) === AppState.selectedGrade);
+      const myScoresByLesson = getMyScoresByLesson();
+      if (completedEl) completedEl.textContent = `${Object.keys(myScoresByLesson).length} bài`;
+
+      const chapters = [];
+      lessonsInGrade.forEach(l => {
+        const ch = l.chapter || "Chương chung";
+        if (!chapters.includes(ch)) chapters.push(ch);
+      });
+
+      if (!chapters.length) {
+        chapterSel.innerHTML = `<option value="">-- Chưa có chương --</option>`;
+        lessonSel.innerHTML = `<option value="">-- Chưa có bài học --</option>`;
+        if (bestBadge) bestBadge.classList.add("hidden");
+        return;
+      }
+
+      if (!chapters.includes(AppState.selectedChapter)) {
+        AppState.selectedChapter = chapters[0];
+      }
+
+      chapterSel.innerHTML = chapters.map(ch =>
+        `<option value="${escapeHTML(ch)}" ${ch === AppState.selectedChapter ? "selected" : ""}>${escapeHTML(ch)}</option>`
+      ).join("");
+      chapterSel.value = AppState.selectedChapter;
+
+      const lessonsInChapter = lessonsInGrade.filter(l => (l.chapter || "Chương chung") === AppState.selectedChapter);
+      lessonSel.innerHTML = lessonsInChapter.map(lesson => {
+        const bestScore = myScoresByLesson[lesson.id];
+        const examCount = (lesson.exam?.part1?.length || 0) + (lesson.exam?.part2?.length || 0) + (lesson.exam?.part3?.length || 0);
+        const suffix = bestScore !== undefined ? ` [✓ ${fmtScore(bestScore)}đ]` : ` (${examCount} câu đề)`;
+        return `<option value="${escapeHTML(lesson.id)}" ${lesson.id === AppState.selectedLessonId ? "selected" : ""}>${escapeHTML(lesson.title + suffix)}</option>`;
+      }).join("");
+
+      if (AppState.selectedLessonId && lessonsInChapter.some(l => l.id === AppState.selectedLessonId)) {
+        lessonSel.value = AppState.selectedLessonId;
+      } else if (lessonsInChapter.length > 0) {
+        lessonSel.value = lessonsInChapter[0].id;
+      }
+
+      if (bestBadge) {
+        const curBest = myScoresByLesson[AppState.selectedLessonId];
+        if (curBest !== undefined) {
+          bestBadge.textContent = `Điểm cao nhất bài này: ${fmtScore(curBest)} / 10`;
+          bestBadge.classList.remove("hidden");
+        } else {
+          bestBadge.classList.add("hidden");
+        }
+      }
     }
 
     function getActiveLesson() {
@@ -2343,32 +2844,41 @@
       const lesson = getActiveLesson();
       if (!lesson) return;
 
+      AppState.selectedGrade = String(lesson.grade);
+      AppState.selectedChapter = lesson.chapter || "Chương chung";
+
       document.getElementById("lessonGradeBadge").textContent = `Sinh học ${lesson.grade}`;
       document.getElementById("lessonChapterBadge").textContent = lesson.chapter;
       document.getElementById("lessonMainTitle").textContent = lesson.title;
       document.getElementById("lessonSubtitle").textContent = lesson.subtitle || "";
 
-      const lessonsInGrade = AppState.curriculum.filter(l => String(l.grade) === AppState.selectedGrade);
-      renderCurriculumTree(lessonsInGrade);
+      renderStudentDropdowns();
       switchLessonTab(AppState.activeLessonTab || "theory");
     }
 
     function switchLessonTab(tab) {
       AppState.activeLessonTab = tab;
+      const secDropdown = document.getElementById("studentSectionDropdown");
+      if (secDropdown && secDropdown.value !== tab) {
+        secDropdown.value = tab;
+      }
+
       const map = {
-        theory: { btn: "lessonTabTheory", sec: "part1Container", activity: "Đang xem Hệ thống kiến thức" },
-        practice: { btn: "lessonTabPractice", sec: "part2Container", activity: "Đang làm Ôn tập vận dụng" },
-        exam: { btn: "lessonTabExam", sec: "part3Container", activity: "Đang làm Đề ôn luyện CV 7991" }
+        theory: { btn: "lessonTabTheory", sec: "part1Container", activity: "Đang xem Lý thuyết & Flashcard" },
+        practice: { btn: "lessonTabPractice", sec: "part2Container", activity: "Đang làm Vận dụng" },
+        exam: { btn: "lessonTabExam", sec: "part3Container", activity: "Đang làm Đề ôn tập" }
       };
 
       Object.keys(map).forEach(k => {
         const isActive = k === tab;
         const btn = document.getElementById(map[k].btn);
         const sec = document.getElementById(map[k].sec);
-        btn.className = isActive
-          ? "lesson-part-tab px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-emerald-600 text-white shadow-sm"
-          : "lesson-part-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200";
-        sec.classList.toggle("hidden", !isActive);
+        if (btn) {
+          btn.className = isActive
+            ? "lesson-part-tab px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-emerald-600 text-white shadow-sm"
+            : "lesson-part-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200";
+        }
+        if (sec) sec.classList.toggle("hidden", !isActive);
       });
 
       if (tab !== "exam") {
@@ -3184,7 +3694,7 @@
       await StorageEngine.addScore(scoreRecord);
 
       renderPart3Exam();
-      renderCurriculumTree(AppState.curriculum.filter(l => String(l.grade) === AppState.selectedGrade));
+      renderStudentDropdowns();
       window.scrollTo({ top: 0, behavior: "smooth" });
       showToast(`Đã nộp bài! Tổng điểm của bạn: ${fmtScore(finalTotal)} / 10`, "success");
     }
@@ -3216,6 +3726,7 @@
         ? "px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-emerald-600 text-white shadow-sm"
         : "px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200";
 
+      updateCmsStudentCountButton();
       if (isDash) {
         populateScoreFilters();
         renderTeacherDashboard();
@@ -3227,23 +3738,37 @@
     function populateScoreFilters() {
       const classSel = document.getElementById("scoreClassFilter");
       const lessonSel = document.getElementById("scoreLessonFilter");
-      if (!classSel || !lessonSel) return;
+      const subClassSel = document.getElementById("submissionClassFilter");
+      const subLessonSel = document.getElementById("submissionLessonFilter");
+      const allClasses = getAllKnownClasses();
 
-      const prevClass = classSel.value || "ALL";
-      const prevLesson = lessonSel.value || "ALL";
+      if (classSel) {
+        const prevClass = classSel.value || "ALL";
+        classSel.innerHTML = `<option value="ALL">Tất cả các lớp</option>` +
+          allClasses.map(c => `<option value="${escapeHTML(c)}">Lớp ${escapeHTML(c)}</option>`).join("");
+        classSel.value = allClasses.includes(prevClass) ? prevClass : "ALL";
+      }
 
-      const allClasses = [
-        ...CLASS_LIST_BY_GRADE["10"],
-        ...CLASS_LIST_BY_GRADE["11"],
-        ...CLASS_LIST_BY_GRADE["12"]
-      ];
-      classSel.innerHTML = `<option value="ALL">Tất cả các lớp</option>` +
-        allClasses.map(c => `<option value="${c}">Lớp ${c}</option>`).join("");
-      classSel.value = allClasses.includes(prevClass) ? prevClass : "ALL";
+      if (lessonSel) {
+        const prevLesson = lessonSel.value || "ALL";
+        lessonSel.innerHTML = `<option value="ALL">Tất cả bài thi</option>` +
+          AppState.curriculum.map(l => `<option value="${escapeHTML(l.id)}">[Khối ${escapeHTML(l.grade)}] ${escapeHTML(l.title)}</option>`).join("");
+        lessonSel.value = AppState.curriculum.some(l => l.id === prevLesson) ? prevLesson : "ALL";
+      }
 
-      lessonSel.innerHTML = `<option value="ALL">Tất cả bài thi</option>` +
-        AppState.curriculum.map(l => `<option value="${l.id}">[Khối ${l.grade}] ${escapeHTML(l.title)}</option>`).join("");
-      lessonSel.value = AppState.curriculum.some(l => l.id === prevLesson) ? prevLesson : "ALL";
+      if (subClassSel) {
+        const prevSubClass = subClassSel.value || "ALL";
+        subClassSel.innerHTML = `<option value="ALL">Tất cả các lớp</option>` +
+          allClasses.map(c => `<option value="${escapeHTML(c)}">Lớp ${escapeHTML(c)}</option>`).join("");
+        subClassSel.value = allClasses.includes(prevSubClass) ? prevSubClass : "ALL";
+      }
+
+      if (subLessonSel) {
+        const prevSubLesson = subLessonSel.value || "ALL";
+        subLessonSel.innerHTML = `<option value="ALL">Tất cả bài thi</option>` +
+          AppState.curriculum.map(l => `<option value="${escapeHTML(l.id)}">[Khối ${escapeHTML(l.grade)}] ${escapeHTML(l.title)}</option>`).join("");
+        subLessonSel.value = AppState.curriculum.some(l => l.id === prevSubLesson) ? prevSubLesson : "ALL";
+      }
     }
 
     function getFilteredScores() {
@@ -3252,11 +3777,202 @@
       const lessonId = document.getElementById("scoreLessonFilter")?.value || "ALL";
 
       return AppState.scores.filter(s => {
-        if (cls !== "ALL" && s.className !== cls) return false;
+        if (cls !== "ALL" && String(s.className || "").trim().toUpperCase() !== cls) return false;
         if (lessonId !== "ALL" && s.lessonId !== lessonId) return false;
         if (q && !(s.studentName || "").toLowerCase().includes(q) && !(s.className || "").toLowerCase().includes(q)) return false;
         return true;
       }).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    }
+
+    function getSubmissionStatusRows() {
+      const cls = document.getElementById("submissionClassFilter")?.value || "ALL";
+      const lessonId = document.getElementById("submissionLessonFilter")?.value || "ALL";
+
+      const relevantScores = AppState.scores.filter(s => {
+        const scCls = String(s.className || "").trim().toUpperCase();
+        if (cls !== "ALL" && scCls !== cls) return false;
+        if (lessonId !== "ALL" && s.lessonId !== lessonId) return false;
+        return true;
+      });
+
+      // Nhóm bài nộp theo (Lớp + Họ tên chuẩn hóa)
+      const scoreMap = new Map();
+      relevantScores.forEach(s => {
+        const key = normalizeStudentKey(s.className, s.studentName);
+        if (!scoreMap.has(key)) scoreMap.set(key, []);
+        scoreMap.get(key).push(s);
+      });
+
+      const roster = (AppState.students || []).filter(st => cls === "ALL" || st.className === cls);
+      const rows = [];
+      const matchedKeys = new Set();
+
+      roster.forEach(st => {
+        const key = normalizeStudentKey(st.className, st.name);
+        matchedKeys.add(key);
+        const attempts = (scoreMap.get(key) || []).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        const best = attempts.reduce((acc, cur) => (!acc || Number(cur.total || 0) > Number(acc.total || 0)) ? cur : acc, null);
+        rows.push({
+          name: st.name,
+          className: st.className,
+          submitted: attempts.length > 0,
+          attemptCount: attempts.length,
+          bestScore: best ? Number(best.total || 0) : null,
+          bestP1: best ? Number(best.p1 || 0) : null,
+          bestP2: best ? Number(best.p2 || 0) : null,
+          bestP3: best ? Number(best.p3 || 0) : null,
+          latestTimestamp: attempts[0]?.timestamp || null,
+          lessonTitle: best?.lessonTitle || "",
+          outsideRoster: false
+        });
+      });
+
+      // Gộp thêm học sinh đã nộp bài nhưng chưa có trong file Excel (để không sót điểm)
+      scoreMap.forEach((attempts, key) => {
+        if (matchedKeys.has(key)) return;
+        const sorted = [...attempts].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        const best = sorted.reduce((acc, cur) => (!acc || Number(cur.total || 0) > Number(acc.total || 0)) ? cur : acc, null);
+        rows.push({
+          name: sorted[0].studentName,
+          className: String(sorted[0].className || "").trim().toUpperCase(),
+          submitted: true,
+          attemptCount: sorted.length,
+          bestScore: best ? Number(best.total || 0) : null,
+          bestP1: best ? Number(best.p1 || 0) : null,
+          bestP2: best ? Number(best.p2 || 0) : null,
+          bestP3: best ? Number(best.p3 || 0) : null,
+          latestTimestamp: sorted[0]?.timestamp || null,
+          lessonTitle: best?.lessonTitle || "",
+          outsideRoster: true
+        });
+      });
+
+      return rows.sort((a, b) => {
+        const clsCmp = compareClassNames(a.className, b.className);
+        if (clsCmp !== 0) return clsCmp;
+        return a.name.localeCompare(b.name, "vi", { sensitivity: "base" });
+      });
+    }
+
+    function renderSubmissionStatusPanel() {
+      const tbody = document.getElementById("submissionStatusTableBody");
+      const summaryEl = document.getElementById("submissionStatusSummary");
+      const badgeEl = document.getElementById("submissionStudentCountBadge");
+      const statusFilter = document.getElementById("submissionStatusFilter")?.value || "ALL";
+      if (!tbody || !summaryEl) return;
+
+      const allRows = getSubmissionStatusRows();
+      const submittedCount = allRows.filter(r => r.submitted).length;
+      const notSubmittedCount = allRows.length - submittedCount;
+      const rate = allRows.length > 0 ? Math.round((submittedCount / allRows.length) * 100) : 0;
+
+      if (badgeEl) badgeEl.textContent = `${allRows.length} học sinh`;
+
+      if (allRows.length === 0) {
+        summaryEl.innerHTML = `<span class="font-semibold text-amber-800">Chưa có danh sách học sinh. Hãy vào tab <strong>Quản lý &amp; Cập nhật bài học (Live CMS)</strong> và bấm <strong>"Cập nhật DS Học sinh (Excel)"</strong>.</span>`;
+      } else {
+        summaryEl.innerHTML = `
+          <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-bold text-slate-800">Tổng sĩ số: ${allRows.length}</span>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold">✓ Đã nộp bài: ${submittedCount} (${rate}%)</span>
+          <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold">✗ Chưa nộp bài: ${notSubmittedCount}</span>
+          ${(AppState.students || []).length === 0 ? `<span class="text-amber-700 font-medium">(Đang hiển thị từ lịch sử điểm — chưa tải file Excel danh sách lớp)</span>` : ""}`;
+      }
+
+      const displayRows = allRows.filter(r => {
+        if (statusFilter === "SUBMITTED") return r.submitted;
+        if (statusFilter === "NOT_SUBMITTED") return !r.submitted;
+        return true;
+      });
+
+      if (!displayRows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-sm text-slate-400">Không có học sinh nào khớp với bộ lọc hiện tại.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = displayRows.map((r, idx) => {
+        const statusPill = r.submitted
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">✓ Đã nộp bài</span>`
+          : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">✗ Chưa nộp bài</span>`;
+        const scoreCell = r.bestScore !== null
+          ? `<span class="px-2.5 py-0.5 rounded-full font-mono text-xs font-extrabold ${r.bestScore >= 8 ? 'bg-emerald-100 text-emerald-800' : (r.bestScore >= 5 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800')}">${fmtScore(r.bestScore)}</span>`
+          : `<span class="text-xs text-slate-400">—</span>`;
+        return `
+          <tr class="hover:bg-slate-50/90 transition ${!r.submitted ? 'bg-rose-50/20' : ''}">
+            <td class="py-2.5 px-4 text-center text-xs font-mono text-slate-500">${idx + 1}</td>
+            <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
+              ${escapeHTML(r.name)}
+              ${r.outsideRoster ? `<span class="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">Ngoài DS Excel</span>` : ""}
+            </td>
+            <td class="py-2.5 px-4 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-bold">${escapeHTML(r.className)}</span></td>
+            <td class="py-2.5 px-4 text-center whitespace-nowrap">${statusPill}</td>
+            <td class="py-2.5 px-4 text-center font-mono text-xs text-slate-700">${r.attemptCount}</td>
+            <td class="py-2.5 px-4 text-center">${scoreCell}</td>
+            <td class="py-2.5 px-4 text-xs font-mono text-slate-500 whitespace-nowrap">${r.latestTimestamp ? fmtDateTime(r.latestTimestamp) : "Chưa nộp"}</td>
+          </tr>`;
+      }).join("");
+    }
+
+    function exportSubmissionStatusToExcel() {
+      if (typeof XLSX === "undefined") {
+        showToast("Không tải được thư viện SheetJS (XLSX).", "error");
+        return;
+      }
+      const cls = document.getElementById("submissionClassFilter")?.value || "ALL";
+      const statusFilter = document.getElementById("submissionStatusFilter")?.value || "ALL";
+      const allRows = getSubmissionStatusRows();
+      const filteredRows = allRows.filter(r => {
+        if (statusFilter === "SUBMITTED") return r.submitted;
+        if (statusFilter === "NOT_SUBMITTED") return !r.submitted;
+        return true;
+      });
+
+      if (!allRows.length) {
+        showToast("Chưa có dữ liệu học sinh để xuất Excel.", "warning");
+        return;
+      }
+
+      const toExcelRow = (r, idx) => ({
+        "STT": idx + 1,
+        "Họ và tên": r.name,
+        "Lớp": r.className,
+        "Trạng thái": r.submitted ? "Đã nộp bài" : "Chưa nộp bài",
+        "Số lượt nộp": r.attemptCount,
+        "Điểm Phần I": r.bestP1 !== null ? r.bestP1 : "",
+        "Điểm Phần II": r.bestP2 !== null ? r.bestP2 : "",
+        "Điểm Phần III": r.bestP3 !== null ? r.bestP3 : "",
+        "Điểm cao nhất": r.bestScore !== null ? r.bestScore : "",
+        "Xếp loại": r.bestScore === null ? "Chưa nộp" : (r.bestScore >= 8 ? "Giỏi" : (r.bestScore >= 6.5 ? "Khá" : (r.bestScore >= 5 ? "Đạt" : "Chưa đạt"))),
+        "Thời gian nộp gần nhất": r.latestTimestamp ? fmtDateTime(r.latestTimestamp) : "Chưa nộp"
+      });
+
+      const wb = XLSX.utils.book_new();
+      const cols = [
+        { wch: 5 }, { wch: 26 }, { wch: 9 }, { wch: 15 }, { wch: 12 },
+        { wch: 12 }, { wch: 12 }, { wch: 13 }, { wch: 14 }, { wch: 12 }, { wch: 20 }
+      ];
+
+      const wsAll = XLSX.utils.json_to_sheet(filteredRows.map(toExcelRow));
+      wsAll["!cols"] = cols;
+      XLSX.utils.book_append_sheet(wb, wsAll, "TongHop_NopBai");
+
+      const submittedRows = allRows.filter(r => r.submitted).map(toExcelRow);
+      if (submittedRows.length) {
+        const wsSub = XLSX.utils.json_to_sheet(submittedRows);
+        wsSub["!cols"] = cols;
+        XLSX.utils.book_append_sheet(wb, wsSub, "Da_Nop_Bai");
+      }
+
+      const notSubmittedRows = allRows.filter(r => !r.submitted).map(toExcelRow);
+      if (notSubmittedRows.length) {
+        const wsNot = XLSX.utils.json_to_sheet(notSubmittedRows);
+        wsNot["!cols"] = cols;
+        XLSX.utils.book_append_sheet(wb, wsNot, "Chua_Nop_Bai");
+      }
+
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const clsTag = cls === "ALL" ? "TatCaLop" : `Lop_${cls}`;
+      XLSX.writeFile(wb, `ThongKe_NopBai_${clsTag}_${dateStr}.xlsx`);
+      showToast(`Đã xuất file Excel (${submittedRows.length} đã nộp, ${notSubmittedRows.length} chưa nộp)!`, "success");
     }
 
     function updateOnlineKpiOnly() {
@@ -3272,7 +3988,7 @@
           ? "Chưa có học sinh nào trực tuyến lúc này"
           : "Mở thêm 1 tab ẩn danh đăng nhập HS để thấy nhảy số Live";
       } else {
-        const testingCount = active.filter(u => (u.activity || "").includes("Đề ôn luyện")).length;
+        const testingCount = active.filter(u => (u.activity || "").includes("Đề ôn")).length;
         detailEl.textContent = `${testingCount} em đang làm bài thi • ${active.length - testingCount} em đang ôn bài`;
       }
     }
@@ -3319,6 +4035,7 @@
       }
 
       renderDashboardCharts(filtered);
+      renderSubmissionStatusPanel();
     }
 
     function renderDashboardCharts(scores) {
@@ -3503,62 +4220,151 @@
       showToast(`Đã xuất file Excel gồm ${rows.length} lượt thí sinh!`, "success");
     }
 
-    /* ---------- TAB 1 GIÁO VIÊN: LIVE CMS (CẬP NHẬT BÀI TRỰC TIẾP) ---------- */
+    /* ---------- TAB 1 GIÁO VIÊN: LIVE CMS (MENU PHÂN CẤP + NHẬP WORD/PDF + DS HỌC SINH EXCEL) ---------- */
+    function updateCmsStudentCountButton() {
+      const btn = document.getElementById("cmsStudentCountBtn");
+      if (btn) {
+        const count = (AppState.students || []).length;
+        btn.textContent = `DS HS (${count})`;
+      }
+    }
+
     function cmsSelectGrade(grade) {
-      AppState.cmsGrade = String(grade);
-      ["10", "11", "12"].forEach(g => {
-        const btn = document.getElementById("cmsGrade" + g);
-        if (!btn) return;
-        btn.className = g === AppState.cmsGrade
-          ? "py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white shadow-sm"
-          : "py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900";
+      AppState.cmsGrade = String(grade || "12");
+      const gradeSel = document.getElementById("cmsGradeDropdown");
+      if (gradeSel) gradeSel.value = AppState.cmsGrade;
+
+      const listInGrade = AppState.curriculum.filter(l => String(l.grade) === AppState.cmsGrade);
+      const chapters = [];
+      listInGrade.forEach(l => {
+        const ch = l.chapter || "Chương chung";
+        if (!chapters.includes(ch)) chapters.push(ch);
       });
 
-      const list = AppState.curriculum.filter(l => String(l.grade) === AppState.cmsGrade);
-      renderCmsLessonList(list);
+      const currentLesson = listInGrade.find(l => l.id === AppState.cmsLessonId);
+      if (currentLesson) {
+        AppState.cmsChapter = currentLesson.chapter || "Chương chung";
+      } else if (!chapters.includes(AppState.cmsChapter)) {
+        AppState.cmsChapter = chapters[0] || "";
+      }
 
-      if (list.length) {
-        const valid = list.some(l => l.id === AppState.cmsLessonId);
-        cmsLoadLessonForEdit(valid ? AppState.cmsLessonId : list[0].id);
+      renderCmsDropdowns();
+
+      const lessonsInChapter = listInGrade.filter(l => (l.chapter || "Chương chung") === AppState.cmsChapter);
+      if (lessonsInChapter.length) {
+        const valid = lessonsInChapter.some(l => l.id === AppState.cmsLessonId);
+        cmsLoadLessonForEdit(valid ? AppState.cmsLessonId : lessonsInChapter[0].id);
       } else {
         AppState.cmsLessonId = null;
         AppState.cmsDraftLesson = null;
+        AppState.cmsImportNotice = null;
         document.getElementById("cmsEditorContainer").innerHTML = `
           <div class="text-center py-12 text-slate-500 text-sm">
-            Chưa có bài học nào cho Khối ${grade}. Hãy bấm <strong>"+ Thêm bài mới"</strong> ở cột bên trái.
+            Chưa có bài học nào cho Khối ${escapeHTML(AppState.cmsGrade)}. Hãy bấm <strong>"+ Thêm bài mới"</strong> hoặc <strong>"Nhập từ Word / PDF"</strong> ở thanh công cụ phía trên.
           </div>`;
       }
     }
 
-    function renderCmsLessonList(list) {
-      const container = document.getElementById("cmsLessonList");
-      if (!list.length) {
-        container.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Chưa có bài học nào.</div>`;
+    function onCmsGradeChange(grade) {
+      AppState.cmsChapter = "";
+      AppState.cmsLessonId = null;
+      AppState.cmsImportNotice = null;
+      cmsSelectGrade(grade);
+    }
+
+    function onCmsChapterChange(chapter) {
+      AppState.cmsChapter = chapter;
+      AppState.cmsImportNotice = null;
+      const lessonsInChapter = AppState.curriculum.filter(
+        l => String(l.grade) === AppState.cmsGrade && (l.chapter || "Chương chung") === chapter
+      );
+      AppState.cmsLessonId = lessonsInChapter[0]?.id || null;
+      renderCmsDropdowns();
+      if (AppState.cmsLessonId) {
+        cmsLoadLessonForEdit(AppState.cmsLessonId);
+      }
+    }
+
+    function onCmsLessonChange(lessonId) {
+      if (!lessonId) return;
+      AppState.cmsImportNotice = null;
+      cmsLoadLessonForEdit(lessonId);
+    }
+
+    function renderCmsDropdowns() {
+      const gradeSel = document.getElementById("cmsGradeDropdown");
+      const chapterSel = document.getElementById("cmsChapterDropdown");
+      const lessonSel = document.getElementById("cmsLessonDropdown");
+      const secSel = document.getElementById("cmsSectionDropdown");
+      const statsEl = document.getElementById("cmsLessonStatsBadge");
+      const delBtn = document.getElementById("cmsDeleteSelectedBtn");
+      if (!gradeSel || !chapterSel || !lessonSel) return;
+
+      gradeSel.value = AppState.cmsGrade;
+      if (secSel) secSel.value = AppState.cmsSubTab || "part1";
+
+      const listInGrade = AppState.curriculum.filter(l => String(l.grade) === AppState.cmsGrade);
+      const chapters = [];
+      listInGrade.forEach(l => {
+        const ch = l.chapter || "Chương chung";
+        if (!chapters.includes(ch)) chapters.push(ch);
+      });
+
+      if (!chapters.length) {
+        chapterSel.innerHTML = `<option value="">-- Chưa có chương --</option>`;
+        lessonSel.innerHTML = `<option value="">-- Chưa có bài học --</option>`;
+        if (statsEl) statsEl.textContent = "Chưa chọn bài học";
+        if (delBtn) delBtn.disabled = !AppState.cmsDraftLesson;
         return;
       }
-      container.innerHTML = list.map(l => {
-        const active = l.id === AppState.cmsLessonId;
+
+      if (!chapters.includes(AppState.cmsChapter)) {
+        AppState.cmsChapter = chapters[0];
+      }
+
+      chapterSel.innerHTML = chapters.map(ch =>
+        `<option value="${escapeHTML(ch)}" ${ch === AppState.cmsChapter ? "selected" : ""}>${escapeHTML(ch)}</option>`
+      ).join("");
+      chapterSel.value = AppState.cmsChapter;
+
+      const lessonsInChapter = listInGrade.filter(l => (l.chapter || "Chương chung") === AppState.cmsChapter);
+      let lessonOptionsHtml = lessonsInChapter.map(l => {
         const p1c = l.exam?.part1?.length || 0;
         const p2c = l.exam?.part2?.length || 0;
         const p3c = l.exam?.part3?.length || 0;
-        return `
-          <div onclick="cmsLoadLessonForEdit('${l.id}')"
-            class="p-3 rounded-xl border cursor-pointer transition ${active ? 'border-emerald-500 bg-emerald-50/70 shadow-sm' : 'border-slate-200 hover:border-emerald-300 bg-white'}">
-            <div class="text-[11px] font-bold text-emerald-700 truncate">${escapeHTML(l.chapter)}</div>
-            <div class="text-xs font-bold text-slate-900 mt-0.5 line-clamp-2">${escapeHTML(l.title)}</div>
-            <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500">
-              <span>LT: ${(l.theory||[]).length} • VD: ${(l.practice||[]).length} • Đề: ${p1c}/${p2c}/${p3c}</span>
-              <button onclick="event.stopPropagation(); cmsDeleteLesson('${l.id}')" class="text-rose-600 hover:underline font-semibold">Xóa</button>
-            </div>
-          </div>`;
+        return `<option value="${escapeHTML(l.id)}" ${l.id === AppState.cmsLessonId ? "selected" : ""}>${escapeHTML(l.title)} (Đề: ${p1c}/${p2c}/${p3c})</option>`;
       }).join("");
+
+      // Nếu đang xem bản nháp mới nhập từ Word/PDF chưa xuất bản
+      const isUnsavedImport = AppState.cmsDraftLesson && !AppState.curriculum.some(l => l.id === AppState.cmsDraftLesson.id);
+      if (isUnsavedImport) {
+        lessonOptionsHtml = `<option value="${escapeHTML(AppState.cmsDraftLesson.id)}" selected>[Nháp Word/PDF chưa lưu] ${escapeHTML(AppState.cmsDraftLesson.title)}</option>` + lessonOptionsHtml;
+      }
+
+      lessonSel.innerHTML = lessonOptionsHtml || `<option value="">-- Chưa có bài học --</option>`;
+      if (AppState.cmsLessonId) lessonSel.value = AppState.cmsLessonId;
+
+      const target = AppState.cmsDraftLesson || AppState.curriculum.find(l => l.id === AppState.cmsLessonId);
+      if (statsEl) {
+        if (target) {
+          const p1c = target.exam?.part1?.length || 0;
+          const p2c = target.exam?.part2?.length || 0;
+          const p3c = target.exam?.part3?.length || 0;
+          statsEl.textContent = `Lý thuyết: ${(target.theory || []).length} mục • Flashcard: ${(target.flashcards || []).length} • Vận dụng: ${(target.practice || []).length} • Đề: ${p1c}/${p2c}/${p3c}`;
+        } else {
+          statsEl.textContent = "Chưa chọn bài học";
+        }
+      }
+      if (delBtn) delBtn.disabled = !target;
     }
 
     function cmsCreateNewLesson() {
+      const grade = AppState.cmsGrade || "12";
+      const defaultChapter = AppState.cmsChapter || `Chương mới — Sinh học ${grade}`;
       const newLesson = {
         id: "lesson_" + Date.now(),
-        grade: AppState.cmsGrade || "12",
-        chapter: `Chương mới — Sinh học ${AppState.cmsGrade || "12"}`,
+        grade,
+        chapter: defaultChapter,
         title: "Bài học mới (Nhập tiêu đề tại đây)",
         subtitle: "Mô tả ngắn mục tiêu bài học theo SGK Kết nối tri thức với cuộc sống.",
         theory: [
@@ -3572,13 +4378,17 @@
         ],
         exam: {
           title: "Đề ôn luyện chuẩn CV 7991",
+          standard: "QD764",
           durationMinutes: 50,
           part1: [],
           part2: [],
           part3: []
         }
       };
+      AppState.cmsImportNotice = null;
       AppState.curriculum.push(newLesson);
+      AppState.cmsGrade = grade;
+      AppState.cmsChapter = newLesson.chapter;
       AppState.cmsLessonId = newLesson.id;
       StorageEngine.saveCurriculum(AppState.curriculum);
       cmsSelectGrade(newLesson.grade);
@@ -3586,25 +4396,51 @@
     }
 
     async function cmsDeleteLesson(lessonId) {
-      if (!confirm("Bạn có chắc muốn xóa vĩnh viễn bài học này khỏi hệ thống?")) return;
+      if (!lessonId) return;
+      const exists = AppState.curriculum.some(l => l.id === lessonId);
+      if (!exists && AppState.cmsDraftLesson && AppState.cmsDraftLesson.id === lessonId) {
+        if (!confirm("Hủy bản nháp bài học vừa nhập từ Word/PDF này?")) return;
+        AppState.cmsImportNotice = null;
+        AppState.cmsDraftLesson = null;
+        AppState.cmsLessonId = null;
+        cmsSelectGrade(AppState.cmsGrade);
+        showToast("Đã hủy bản nháp chưa lưu.", "info");
+        return;
+      }
+      if (!confirm("Bạn có chắc muốn xóa vĩnh viễn bài học đang chọn khỏi hệ thống?")) return;
+      AppState.cmsImportNotice = null;
       const updated = AppState.curriculum.filter(l => l.id !== lessonId);
+      AppState.cmsLessonId = null;
       await StorageEngine.saveCurriculum(updated);
       cmsSelectGrade(AppState.cmsGrade);
-      showToast("Đã xóa bài học.", "info");
+      showToast("Đã xóa bài học đang chọn.", "info");
+    }
+
+    function cmsDeleteSelectedLesson() {
+      const targetId = AppState.cmsLessonId || AppState.cmsDraftLesson?.id;
+      if (!targetId) {
+        showToast("Không có bài học nào đang được chọn để xóa.", "warning");
+        return;
+      }
+      cmsDeleteLesson(targetId);
     }
 
     function cmsLoadLessonForEdit(lessonId) {
       AppState.cmsLessonId = lessonId;
       const found = AppState.curriculum.find(l => l.id === lessonId);
       if (!found) return;
+      AppState.cmsGrade = String(found.grade);
+      AppState.cmsChapter = found.chapter || "Chương chung";
       // Deep clone draft
       AppState.cmsDraftLesson = JSON.parse(JSON.stringify(found));
-      renderCmsLessonList(AppState.curriculum.filter(l => String(l.grade) === AppState.cmsGrade));
+      renderCmsDropdowns();
       renderCmsEditor();
     }
 
     function switchCmsSubTab(subTab) {
       AppState.cmsSubTab = subTab;
+      const secSel = document.getElementById("cmsSectionDropdown");
+      if (secSel && secSel.value !== subTab) secSel.value = subTab;
       renderCmsEditor();
     }
 
@@ -3614,6 +4450,8 @@
       if (!draft) return;
 
       const sub = AppState.cmsSubTab || "part1";
+      const secSel = document.getElementById("cmsSectionDropdown");
+      if (secSel && secSel.value !== sub) secSel.value = sub;
 
       let subContent = "";
       if (sub === "part1") {
@@ -3901,11 +4739,24 @@
           </div>`;
       }
 
+      const importBannerHtml = AppState.cmsImportNotice ? `
+        <div class="mb-5 p-4 rounded-xl bg-teal-50 border border-teal-300 text-teal-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs leading-relaxed">
+            <div class="font-extrabold text-sm text-teal-900 mb-0.5">✓ Đã phân tích tự động từ tệp: ${escapeHTML(AppState.cmsImportNotice.fileName)}</div>
+            <div>${escapeHTML(AppState.cmsImportNotice.summary)}</div>
+            <div class="mt-1 text-teal-700 font-semibold">Vui lòng kiểm tra lại các mục bên dưới rồi bấm nút <strong>"Lưu &amp; Xuất bản ngay"</strong> để đồng bộ lên Firebase!</div>
+          </div>
+          <button onclick="cmsPublishLesson()" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+            Lưu &amp; Xuất bản ngay
+          </button>
+        </div>` : "";
+
       container.innerHTML = `
+        ${importBannerHtml}
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200">
           <div>
             <h3 class="font-extrabold text-slate-900 text-base">Biên tập trực tiếp bài học (Live CMS)</h3>
-            <p class="text-xs text-slate-500">Mọi thay đổi sau khi bấm "Lưu &amp; Xuất bản" sẽ hiển thị ngay cho học sinh.</p>
+            <p class="text-xs text-slate-500">Mọi thay đổi sau khi bấm "Lưu &amp; Xuất bản ngay" sẽ hiển thị ngay cho học sinh.</p>
           </div>
           <button onclick="cmsPublishLesson()"
             class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 transition inline-flex items-center gap-2">
@@ -3941,16 +4792,16 @@
           </div>
         </div>
 
-        <!-- 3-Part Editor Sub-tabs -->
+        <!-- 3-Part Editor Sub-tabs (Synced with Dropdown) -->
         <div class="flex flex-wrap gap-2 mb-5 pb-3 border-b border-slate-200">
           <button onclick="switchCmsSubTab('part1')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${sub === 'part1' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
-            Phần 1: Hệ thống kiến thức &amp; Flashcard
+            1. Lý thuyết &amp; Flashcard (${(draft.theory || []).length})
           </button>
           <button onclick="switchCmsSubTab('part2')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${sub === 'part2' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
-            Phần 2: Ôn tập vận dụng (${(draft.practice || []).length})
+            2. Vận dụng (${(draft.practice || []).length})
           </button>
           <button onclick="switchCmsSubTab('part3')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${sub === 'part3' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
-            Phần 3: Đề ôn luyện QĐ 764 (${(draft.exam?.part1?.length || 0) + (draft.exam?.part2?.length || 0) + (draft.exam?.part3?.length || 0)})
+            3. Đề ôn tập (${(draft.exam?.part1?.length || 0) + (draft.exam?.part2?.length || 0) + (draft.exam?.part3?.length || 0)})
           </button>
         </div>
 
@@ -3995,13 +4846,22 @@
       if (!AppState.cmsDraftLesson) return;
       const idx = AppState.curriculum.findIndex(l => l.id === AppState.cmsDraftLesson.id);
       const savedCopy = JSON.parse(JSON.stringify(AppState.cmsDraftLesson));
+      if (!savedCopy.chapter || !savedCopy.chapter.trim()) {
+        savedCopy.chapter = `Chương mới — Sinh học ${savedCopy.grade || "12"}`;
+      }
+      if (!savedCopy.title || !savedCopy.title.trim()) {
+        savedCopy.title = "Bài học Sinh học chưa đặt tên";
+      }
       if (idx >= 0) {
         AppState.curriculum[idx] = savedCopy;
       } else {
         AppState.curriculum.push(savedCopy);
       }
-      await StorageEngine.saveCurriculum(AppState.curriculum);
+      AppState.cmsImportNotice = null;
       AppState.cmsGrade = String(savedCopy.grade);
+      AppState.cmsChapter = savedCopy.chapter;
+      AppState.cmsLessonId = savedCopy.id;
+      await StorageEngine.saveCurriculum(AppState.curriculum);
       cmsSelectGrade(AppState.cmsGrade);
       showToast(
         StorageEngine.mode === "firebase"
@@ -4009,6 +4869,882 @@
           : "Đã lưu & xuất bản thành công (Chế độ Local Demo)!",
         "success"
       );
+    }
+
+    /* =========================================================================
+       8B. TỰ ĐỘNG NHẬP BÀI HỌC & ĐỀ THI TỪ WORD (.DOCX) HOẶC PDF (.PDF)
+       ========================================================================= */
+    function openWordPdfGuideModal() {
+      const m = document.getElementById("wordPdfGuideModal");
+      if (!m) return;
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeWordPdfGuideModal() {
+      const m = document.getElementById("wordPdfGuideModal");
+      if (!m) return;
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function copyWordPdfSampleTemplate() {
+      const txt = document.getElementById("wordPdfSampleTemplate")?.textContent || "";
+      if (navigator.clipboard && txt) {
+        navigator.clipboard.writeText(txt).then(() => {
+          showToast("Đã sao chép mẫu cấu trúc Word/PDF vào bộ nhớ tạm!", "success");
+        }).catch(() => {
+          showToast("Không thể tự sao chép, vui lòng bôi đen văn bản mẫu.", "warning");
+        });
+      }
+    }
+
+    function downloadSampleWordTemplateTxt() {
+      const txt = document.getElementById("wordPdfSampleTemplate")?.textContent || "";
+      const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Mau_Nhap_BaiHoc_SinhHoc_THPT.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Đã tải tệp mẫu (.txt)! Giáo viên có thể dán vào Word và lưu thành .docx hoặc .pdf.", "success");
+    }
+
+    async function extractTextFromDocx(arrayBuffer) {
+      if (typeof mammoth === "undefined") {
+        throw new Error("Không tải được thư viện mammoth.browser.min.js. Vui lòng kiểm tra kết nối mạng.");
+      }
+      const [rawRes, htmlRes] = await Promise.all([
+        mammoth.extractRawText({ arrayBuffer }),
+        mammoth.convertToHtml({ arrayBuffer }).catch(() => ({ value: "" }))
+      ]);
+      return { text: rawRes.value || "", html: htmlRes.value || "" };
+    }
+
+    async function extractTextFromPdf(arrayBuffer) {
+      if (typeof pdfjsLib === "undefined") {
+        throw new Error("Không tải được thư viện pdf.min.js. Vui lòng kiểm tra kết nối mạng.");
+      }
+      if (pdfjsLib.GlobalWorkerOptions && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      }
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const pageTexts = [];
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const tc = await page.getTextContent();
+        // Nhóm các text item theo tọa độ Y để giữ đúng cấu trúc từng dòng
+        const rows = [];
+        (tc.items || []).forEach(item => {
+          if (!item || typeof item.str !== "string") return;
+          const str = item.str;
+          const x = item.transform ? item.transform[4] : 0;
+          const y = item.transform ? item.transform[5] : 0;
+          let row = rows.find(r => Math.abs(r.y - y) <= 3.5);
+          if (!row) {
+            row = { y, items: [] };
+            rows.push(row);
+          }
+          row.items.push({ x, str });
+        });
+        rows.sort((a, b) => b.y - a.y);
+        const lines = rows.map(r => {
+          r.items.sort((a, b) => a.x - b.x);
+          return r.items.map(i => i.str).join(" ").replace(/\s+/g, " ").trim();
+        }).filter(Boolean);
+        pageTexts.push(lines.join("\n"));
+      }
+      return { text: pageTexts.join("\n"), html: "" };
+    }
+
+    function stripVietnameseDiacritics(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "D");
+    }
+
+    function detectBoldedOptionHintsFromHtml(html) {
+      // Nhận diện phương án được bôi đậm/gạch chân trong Word (VD: <strong>A.</strong> hoặc <u>B.</u>)
+      const hints = [];
+      if (!html) return hints;
+      try {
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const blocks = Array.from(doc.querySelectorAll("p, li"));
+        let curQ = null;
+        blocks.forEach(el => {
+          const text = (el.textContent || "").trim();
+          if (/^(Câu|Cau)\s*\d+\s*[:.)]/i.test(text)) {
+            if (curQ) hints.push(curQ);
+            curQ = { qText: text.slice(0, 60), boldLetter: null };
+          } else if (curQ) {
+            const strongEls = Array.from(el.querySelectorAll("strong, b, u"));
+            for (const sEl of strongEls) {
+              const sTxt = (sEl.textContent || "").trim();
+              const m = sTxt.match(/^([A-D])\s*[.)]/);
+              if (m) {
+                curQ.boldLetter = m[1].toUpperCase();
+                break;
+              }
+            }
+          }
+        });
+        if (curQ) hints.push(curQ);
+      } catch {}
+      return hints;
+    }
+
+    function splitInlineABCD(line) {
+      // Tách trường hợp 4 phương án nằm trên cùng 1 dòng: "A. ... B. ... C. ... D. ..."
+      const markerRegex = /(?:^|\s)(\*?\s*[A-D]\*?\s*[.)]\s+)/g;
+      const matches = [];
+      let m;
+      while ((m = markerRegex.exec(line)) !== null) {
+        const start = m.index + (m[0].startsWith(" ") || m[0].startsWith("\t") ? 1 : 0);
+        matches.push(start);
+      }
+      if (matches.length >= 2) {
+        const parts = [];
+        if (matches[0] > 0) {
+          const prefix = line.slice(0, matches[0]).trim();
+          if (prefix) parts.push(prefix);
+        }
+        for (let i = 0; i < matches.length; i++) {
+          const end = i + 1 < matches.length ? matches[i + 1] : line.length;
+          parts.push(line.slice(matches[i], end).trim());
+        }
+        return parts;
+      }
+      return [line];
+    }
+
+    function parseAnswerKeyMap(text) {
+      // Hỗ trợ bảng đáp án cuối mục dạng "1.A 2.B 3-C" hoặc "Câu 1: A"
+      const map = {};
+      const keyBlockMatch = text.match(/(?:BẢNG\s*ĐÁP\s*ÁN|ĐÁP\s*ÁN\s*(?:ĐỀ|CHUNG|PHẦN)?)[\s:]*([\s\S]+)$/i);
+      if (!keyBlockMatch) return map;
+      const tail = keyBlockMatch[1];
+      const regex = /(?:Câu\s*)?(\d+)\s*[.:\-)]\s*([A-D])\b/gi;
+      let m;
+      while ((m = regex.exec(tail)) !== null) {
+        map[Number(m[1])] = ["A", "B", "C", "D"].indexOf(m[2].toUpperCase());
+      }
+      return map;
+    }
+
+    function parseMCQBlock(rawBlock, idPrefix, boldHints = []) {
+      const cleanedText = String(rawBlock || "").replace(/\r\n/g, "\n").trim();
+      if (!cleanedText) return [];
+
+      // Cắt bảng đáp án ở cuối (nếu có) trước khi tách câu hỏi
+      let bodyText = cleanedText;
+      const keyMap = {};
+      const keySplit = cleanedText.match(/\n\s*(?:BẢNG\s*ĐÁP\s*ÁN|ĐÁP\s*ÁN\s*CHUNG)\s*[:.]?\s*\n([\s\S]+)$/i);
+      if (keySplit) {
+        bodyText = cleanedText.slice(0, keySplit.index).trim();
+        Object.assign(keyMap, parseAnswerKeyMap(keySplit[0]));
+      }
+
+      const expandedLines = [];
+      bodyText.split("\n").forEach(rawLine => {
+        const trimmed = rawLine.trim();
+        if (!trimmed) return;
+        splitInlineABCD(trimmed).forEach(p => expandedLines.push(p));
+      });
+
+      const questions = [];
+      let current = null;
+      let qIndex = 0;
+
+      const flushCurrent = () => {
+        if (!current || !current.question.trim()) return;
+        // Pad 4 options
+        while (current.options.length < 4) current.options.push("");
+        if (current.answer === null) {
+          if (keyMap[current.qNum] !== undefined) {
+            current.answer = keyMap[current.qNum];
+          } else {
+            const hint = boldHints.find(h => h.boldLetter && current.question.slice(0, 35) && h.qText.includes(current.question.slice(0, 22)));
+            current.answer = hint ? ["A", "B", "C", "D"].indexOf(hint.boldLetter) : 0;
+          }
+        }
+        questions.push({
+          id: `${idPrefix}_${Date.now()}_${questions.length + 1}`,
+          level: current.level || "Biết",
+          competency: current.competency || "NT",
+          question: current.question.trim(),
+          options: current.options.slice(0, 4).map(o => o.trim()),
+          answer: (current.answer >= 0 && current.answer <= 3) ? current.answer : 0,
+          explanation: current.explanation.trim()
+        });
+      };
+
+      expandedLines.forEach(line => {
+        const qMatch = line.match(/^(?:Câu|Cau)\s*(\d+)\s*[:.)]\s*(.*)$/i) ||
+                       (!current && line.match(/^(\d+)\s*[.)]\s+(.+)$/));
+        if (qMatch) {
+          flushCurrent();
+          qIndex++;
+          let qText = qMatch[2].trim();
+          let level = "Biết";
+          let competency = "NT";
+          const metaMatch = qText.match(/^\s*[\[(](Biết|Hiểu|Vận dụng)(?:\s*[-•/]\s*(NT|TH|VD))?[\])]\s*/i);
+          if (metaMatch) {
+            level = metaMatch[1].charAt(0).toUpperCase() + metaMatch[1].slice(1).toLowerCase();
+            if (level.toLowerCase() === "vận dụng") level = "Vận dụng";
+            if (metaMatch[2]) competency = metaMatch[2].toUpperCase();
+            qText = qText.slice(metaMatch[0].length).trim();
+          }
+          current = { qNum: Number(qMatch[1]) || qIndex, question: qText, options: ["", "", "", ""], answer: null, explanation: "", level, competency, lastOptIdx: -1 };
+          return;
+        }
+
+        if (!current) return;
+
+        // Dòng Đáp án: B
+        const ansMatch = line.match(/^(?:Đáp án(?:\s*đúng)?|ĐA|Answer|Chọn)\s*[:\-]\s*\*?\s*([A-D])\b/i);
+        if (ansMatch) {
+          current.answer = ["A", "B", "C", "D"].indexOf(ansMatch[1].toUpperCase());
+          const afterAns = line.slice(ansMatch[0].length).replace(/^[\s.,;\-–]+/, "").trim();
+          if (afterAns && !current.explanation) current.explanation = afterAns.replace(/^(?:Giải thích|GT|Lời giải)\s*[:\-]\s*/i, "");
+          return;
+        }
+
+        // Dòng Giải thích:
+        const expMatch = line.match(/^(?:Giải thích|Lời giải|Hướng dẫn|GT)\s*[:\-]\s*(.+)$/i);
+        if (expMatch) {
+          current.explanation = current.explanation ? `${current.explanation} ${expMatch[1].trim()}` : expMatch[1].trim();
+          return;
+        }
+
+        // Phương án A/B/C/D (hỗ trợ *A., A*., A. ... (Đúng))
+        const optMatch = line.match(/^(\*?)\s*([A-D])(\*?)\s*[.)]\s*(.*)$/);
+        if (optMatch) {
+          const idx = ["A", "B", "C", "D"].indexOf(optMatch[2].toUpperCase());
+          let optText = optMatch[4].trim();
+          let isRight = Boolean(optMatch[1] || optMatch[3]);
+          if (/\((?:Đúng|Đ|True|x)\)|\[(?:Đúng|Đ|x)\]|\*$/i.test(optText)) {
+            isRight = true;
+            optText = optText.replace(/\s*(?:\((?:Đúng|Đ|True|x)\)|\[(?:Đúng|Đ|x)\]|\*)$/i, "").trim();
+          }
+          current.options[idx] = optText;
+          current.lastOptIdx = idx;
+          if (isRight) current.answer = idx;
+          return;
+        }
+
+        // Dòng nối tiếp câu hỏi hoặc phương án trước đó
+        if (current.lastOptIdx >= 0) {
+          current.options[current.lastOptIdx] = `${current.options[current.lastOptIdx]} ${line}`.trim();
+        } else {
+          current.question = `${current.question} ${line}`.trim();
+        }
+      });
+
+      flushCurrent();
+      return questions;
+    }
+
+    function parsePart2TrueFalseBlock(rawBlock) {
+      const lines = String(rawBlock || "").replace(/\r\n/g, "\n").split("\n").map(l => l.trim()).filter(Boolean);
+      const questions = [];
+      let current = null;
+
+      const flush = () => {
+        if (!current) return;
+        const defaults = ["Biết", "Hiểu", "Hiểu", "Vận dụng"];
+        const comps = ["NT", "TH", "TH", "VD"];
+        const stmts = [0, 1, 2, 3].map(i => {
+          const s = current.statements[i];
+          return {
+            level: s?.level || defaults[i],
+            competency: s?.competency || comps[i],
+            text: s?.text || `Ý ${["a", "b", "c", "d"][i]}) ...`,
+            answer: typeof s?.answer === "boolean" ? s.answer : (i % 2 === 0),
+            explanation: s?.explanation || ""
+          };
+        });
+        questions.push({
+          id: `e2_${Date.now()}_${questions.length + 1}`,
+          context: current.context.trim() || "Ngữ liệu câu hỏi Đúng/Sai:",
+          statements: stmts
+        });
+      };
+
+      lines.forEach(line => {
+        const qMatch = line.match(/^(?:Câu|Cau)\s*\d+\s*[:.)]\s*(.*)$/i);
+        if (qMatch) {
+          flush();
+          current = { context: qMatch[1].trim(), statements: [null, null, null, null], lastStmtIdx: -1 };
+          return;
+        }
+        if (!current) {
+          current = { context: line, statements: [null, null, null, null], lastStmtIdx: -1 };
+          return;
+        }
+
+        // Dòng đáp án tổng hợp: "Đáp án: a-Đ, b-S, c-Đ, d-S" hoặc "Đáp án: Đ, S, Đ, S" hoặc "Đáp án: ĐSĐS"
+        const ansLine = line.match(/^(?:Đáp án|ĐA|Answer)\s*[:\-]\s*(.+)$/i);
+        if (ansLine) {
+          const val = ansLine[1].trim();
+          const pairs = [...val.matchAll(/([a-d])\s*[:.\-)]?\s*(Đúng|Sai|Đ|S|True|False|T|F)/gi)];
+          if (pairs.length > 0) {
+            pairs.forEach(pm => {
+              const si = ["a", "b", "c", "d"].indexOf(pm[1].toLowerCase());
+              const isTrue = /^(?:Đúng|Đ|True|T)$/i.test(pm[2]);
+              if (si >= 0) {
+                if (!current.statements[si]) current.statements[si] = { text: "", answer: isTrue, explanation: "" };
+                current.statements[si].answer = isTrue;
+              }
+            });
+          } else {
+            const seq = [...val.matchAll(/(Đúng|Sai|Đ|S|True|False|T|F)/gi)];
+            seq.slice(0, 4).forEach((sm, si) => {
+              const isTrue = /^(?:Đúng|Đ|True|T)$/i.test(sm[1]);
+              if (!current.statements[si]) current.statements[si] = { text: "", answer: isTrue, explanation: "" };
+              current.statements[si].answer = isTrue;
+            });
+          }
+          return;
+        }
+
+        // Mệnh đề a) b) c) d)
+        const stMatch = line.match(/^(\*?)\s*([a-d])\s*[.)]\s*(.+)$/i);
+        if (stMatch) {
+          const si = ["a", "b", "c", "d"].indexOf(stMatch[2].toLowerCase());
+          let txt = stMatch[3].trim();
+          let ans = stMatch[1] ? true : null;
+
+          const inlineAns = txt.match(/(?:\s*[\[(]\s*(Đúng|Sai|Đ|S|True|False)\s*[\])]\s*|\s*[-–:]\s*(Đúng|Sai|Đ|S)\s*)$/i);
+          if (inlineAns) {
+            const tok = inlineAns[1] || inlineAns[2];
+            ans = /^(?:Đúng|Đ|True)$/i.test(tok);
+            txt = txt.slice(0, inlineAns.index).trim();
+          }
+
+          current.statements[si] = { text: txt, answer: ans !== null ? ans : true, explanation: "" };
+          current.lastStmtIdx = si;
+          return;
+        }
+
+        const expMatch = line.match(/^(?:Giải thích|Lời giải|GT)\s*[:\-]\s*(.+)$/i);
+        if (expMatch && current.lastStmtIdx >= 0 && current.statements[current.lastStmtIdx]) {
+          current.statements[current.lastStmtIdx].explanation = expMatch[1].trim();
+          return;
+        }
+
+        if (current.lastStmtIdx >= 0 && current.statements[current.lastStmtIdx]) {
+          current.statements[current.lastStmtIdx].text += " " + line;
+        } else {
+          current.context = current.context ? `${current.context} ${line}` : line;
+        }
+      });
+
+      flush();
+      return questions;
+    }
+
+    function parsePart3ShortAnswerBlock(rawBlock) {
+      const lines = String(rawBlock || "").replace(/\r\n/g, "\n").split("\n").map(l => l.trim()).filter(Boolean);
+      const questions = [];
+      let current = null;
+
+      const flush = () => {
+        if (!current || !current.question.trim()) return;
+        questions.push({
+          id: `e3_${Date.now()}_${questions.length + 1}`,
+          level: current.level || "Vận dụng",
+          competency: current.competency || "VD",
+          question: current.question.trim(),
+          answer: String(current.answer || "").trim(),
+          unit: String(current.unit || "").trim(),
+          explanation: String(current.explanation || "").trim()
+        });
+      };
+
+      lines.forEach(line => {
+        const qMatch = line.match(/^(?:Câu|Cau)\s*\d+\s*[:.)]\s*(.*)$/i);
+        if (qMatch) {
+          flush();
+          current = { question: qMatch[1].trim(), answer: "", unit: "", explanation: "", level: "Vận dụng", competency: "VD" };
+          return;
+        }
+        if (!current) return;
+
+        const ansMatch = line.match(/^(?:Đáp án(?:\s*đúng)?|ĐA|Kết quả|KQ|Answer)\s*[:\-]\s*(.+)$/i);
+        if (ansMatch) {
+          const val = ansMatch[1].trim();
+          const numAndUnit = val.match(/^(-?\d+(?:[.,]\d+)?)\s*(.*)$/);
+          if (numAndUnit) {
+            current.answer = numAndUnit[1].replace(",", ".");
+            if (numAndUnit[2] && !current.unit) current.unit = numAndUnit[2].replace(/^[(\[]|[)\]]$/g, "").trim();
+          } else {
+            current.answer = val;
+          }
+          return;
+        }
+
+        const unitMatch = line.match(/^(?:Đơn vị|ĐV|Unit)\s*[:\-]\s*(.+)$/i);
+        if (unitMatch) {
+          current.unit = unitMatch[1].trim();
+          return;
+        }
+
+        const expMatch = line.match(/^(?:Giải thích|Lời giải|Hướng dẫn|GT)\s*[:\-]\s*(.+)$/i);
+        if (expMatch) {
+          current.explanation = current.explanation ? `${current.explanation} ${expMatch[1].trim()}` : expMatch[1].trim();
+          return;
+        }
+
+        current.question = `${current.question} ${line}`.trim();
+      });
+
+      flush();
+      return questions;
+    }
+
+    function parseTheoryAndFlashcards(theoryRaw, flashcardRaw) {
+      const theory = [];
+      const flashcards = [];
+
+      // Tách nếu có nhãn FLASHCARD nằm bên trong [LÝ THUYẾT]
+      let mainTheory = String(theoryRaw || "").replace(/\r\n/g, "\n").trim();
+      let fcText = String(flashcardRaw || "").replace(/\r\n/g, "\n").trim();
+      const inlineFcMatch = mainTheory.match(/\n\s*(?:FLASHCARD|THẺ\s*GHI\s*NHỚ)\s*[:.]?\s*\n([\s\S]+)$/i);
+      if (inlineFcMatch) {
+        fcText = (fcText ? fcText + "\n" : "") + inlineFcMatch[1].trim();
+        mainTheory = mainTheory.slice(0, inlineFcMatch.index).trim();
+      }
+
+      if (mainTheory) {
+        const lines = mainTheory.split("\n").map(l => l.trim()).filter(Boolean);
+        let currentBlock = null;
+
+        const inferTheoryType = (heading) => {
+          const h = heading.toLowerCase();
+          if (h.includes("công thức") || h.includes("tính toán")) return { type: "formula", label: "Công thức giải nhanh" };
+          if (h.includes("cơ chế") || h.includes("quá trình")) return { type: "mechanism", label: "Cơ chế / Quá trình" };
+          if (h.includes("so sánh") || h.includes("bảng")) return { type: "table", label: "Bảng so sánh" };
+          if (h.includes("thực tiễn") || h.includes("ứng dụng")) return { type: "practice", label: "Liên hệ thực tiễn" };
+          return { type: "concept", label: "Khái niệm cốt lõi" };
+        };
+
+        const flushBlock = () => {
+          if (!currentBlock) return;
+          const items = currentBlock.lines;
+          const bulletCount = items.filter(l => /^[-•*+]\s+/.test(l)).length;
+          let html = "";
+          if (bulletCount >= Math.max(1, Math.floor(items.length / 2))) {
+            html = `<ul class="list-disc pl-5 space-y-1.5 text-sm leading-relaxed text-slate-700">\n` +
+              items.map(l => `  <li>${escapeHTML(l.replace(/^[-•*+]\s+/, ""))}</li>`).join("\n") +
+              `\n</ul>`;
+          } else {
+            html = `<div class="space-y-2 text-sm leading-relaxed text-slate-700">\n` +
+              items.map(l => `  <p>${escapeHTML(l)}</p>`).join("\n") +
+              `\n</div>`;
+          }
+          const meta = inferTheoryType(currentBlock.heading);
+          theory.push({ heading: currentBlock.heading, type: meta.type, label: meta.label, html });
+        };
+
+        lines.forEach(line => {
+          const isHeading = /^(?:[IVX]+\.\s+|\d+\.\s+[A-ZÀ-Ỹ]|#{1,3}\s+)/.test(line);
+          if (isHeading) {
+            flushBlock();
+            currentBlock = { heading: line.replace(/^#{1,3}\s+/, "").trim(), lines: [] };
+          } else {
+            if (!currentBlock) currentBlock = { heading: "I. Kiến thức trọng tâm", lines: [] };
+            currentBlock.lines.push(line);
+          }
+        });
+        flushBlock();
+      }
+
+      if (fcText) {
+        const fcLines = fcText.split("\n").map(l => l.trim()).filter(Boolean);
+        let pendingFront = null;
+        fcLines.forEach(line => {
+          // Dạng: "Mặt trước: ... | Mặt sau: ..." hoặc "Q: ... :: A: ..."
+          const pipeMatch = line.match(/^(?:Mặt trước|Câu hỏi|Hỏi|Q|Thẻ\s*\d*)\s*[:\-]?\s*(.+?)\s*(?:\||::|=>|->)\s*(?:Mặt sau|Đáp án|Đáp|Trả lời|A)?\s*[:\-]?\s*(.+)$/i);
+          if (pipeMatch) {
+            flashcards.push({ front: pipeMatch[1].trim(), back: pipeMatch[2].trim() });
+            pendingFront = null;
+            return;
+          }
+          const fMatch = line.match(/^(?:Mặt trước|Câu hỏi|Hỏi|Q)\s*[:\-]\s*(.+)$/i);
+          if (fMatch) {
+            pendingFront = fMatch[1].trim();
+            return;
+          }
+          const bMatch = line.match(/^(?:Mặt sau|Đáp án|Đáp|Trả lời|A)\s*[:\-]\s*(.+)$/i);
+          if (bMatch && pendingFront) {
+            flashcards.push({ front: pendingFront, back: bMatch[1].trim() });
+            pendingFront = null;
+          }
+        });
+      }
+
+      if (!theory.length) {
+        theory.push({ heading: "I. Kiến thức trọng tâm", type: "concept", label: "Khái niệm cốt lõi", html: "<p>Nhập hoặc bổ sung nội dung lý thuyết tại đây...</p>" });
+      }
+      if (!flashcards.length) {
+        flashcards.push({ front: "Thuật ngữ trọng tâm của bài học?", back: "Nhập nội dung giải thích mặt sau Flashcard." });
+      }
+
+      return { theory, flashcards };
+    }
+
+    function parseLessonFromImportedText(rawText, fileName, htmlHint = "") {
+      const normalized = String(rawText || "").replace(/\r\n/g, "\n").replace(/\u00A0/g, " ");
+      const sections = {
+        khoi: "",
+        chuong: "",
+        tenbai: "",
+        mota: "",
+        lythuyet: "",
+        flashcard: "",
+        vandung: "",
+        deontap: ""
+      };
+
+      // Tách toàn văn bản theo các thẻ [KHỐI], [CHƯƠNG], [TÊN BÀI], [LÝ THUYẾT], [FLASHCARD], [VẬN DỤNG], [ĐỀ ÔN TẬP]
+      const tagRegex = /\[\s*(KHỐI|KHOI|CHƯƠNG|CHUONG|TÊN\s*BÀI|TEN\s*BAI|BÀI|MÔ\s*TẢ|MO\s*TA|LÝ\s*THUYẾT|LY\s*THUYET|FLASHCARD|VẬN\s*DỤNG|VAN\s*DUNG|ĐỀ\s*ÔN\s*TẬP|DE\s*ON\s*TAP|ĐỀ\s*THI|DE\s*THI)\s*\]\s*:?/gi;
+      const matches = [];
+      let m;
+      while ((m = tagRegex.exec(normalized)) !== null) {
+        const keyRaw = stripVietnameseDiacritics(m[1]).toUpperCase().replace(/\s+/g, "");
+        let key = null;
+        if (keyRaw === "KHOI") key = "khoi";
+        else if (keyRaw === "CHUONG") key = "chuong";
+        else if (keyRaw === "TENBAI" || keyRaw === "BAI") key = "tenbai";
+        else if (keyRaw === "MOTA") key = "mota";
+        else if (keyRaw === "LYTHUYET") key = "lythuyet";
+        else if (keyRaw === "FLASHCARD") key = "flashcard";
+        else if (keyRaw === "VANDUNG") key = "vandung";
+        else if (keyRaw === "DEONTAP" || keyRaw === "DETHI") key = "deontap";
+        if (key) {
+          matches.push({ key, start: m.index, contentStart: m.index + m[0].length });
+        }
+      }
+
+      if (matches.length > 0) {
+        for (let i = 0; i < matches.length; i++) {
+          const end = i + 1 < matches.length ? matches[i + 1].start : normalized.length;
+          const chunk = normalized.slice(matches[i].contentStart, end).trim();
+          const k = matches[i].key;
+          sections[k] = sections[k] ? `${sections[k]}\n${chunk}` : chunk;
+        }
+      } else {
+        // Fallback nếu file chưa gắn nhãn [KHỐI]/[CHƯƠNG]... -> thử nhận diện câu hỏi đưa vào [ĐỀ ÔN TẬP] hoặc [LÝ THUYẾT]
+        if (/(?:Câu|Cau)\s*1\s*[:.)]/i.test(normalized)) {
+          sections.deontap = normalized.trim();
+        } else {
+          sections.lythuyet = normalized.trim();
+        }
+      }
+
+      const gradeMatch = (sections.khoi || "").match(/(10|11|12)/);
+      const grade = gradeMatch ? gradeMatch[1] : (AppState.cmsGrade || "12");
+      const chapter = (sections.chuong || "").split("\n").map(s => s.trim()).filter(Boolean)[0] || `Chương mới — Sinh học ${grade}`;
+      const baseFileName = String(fileName || "Bài học mới").replace(/\.(docx|pdf)$/i, "");
+      const title = (sections.tenbai || "").split("\n").map(s => s.trim()).filter(Boolean)[0] || baseFileName;
+      const subtitle = (sections.mota || "").split("\n").map(s => s.trim()).filter(Boolean)[0] ||
+        `Bài học nhập tự động từ tệp ${fileName} — Kiểm tra và xuất bản trên Live CMS.`;
+
+      const boldHints = detectBoldedOptionHintsFromHtml(htmlHint);
+      const { theory, flashcards } = parseTheoryAndFlashcards(sections.lythuyet, sections.flashcard);
+      const practice = parseMCQBlock(sections.vandung, "p2", boldHints);
+
+      // Phân tách [ĐỀ ÔN TẬP] thành Phần I / Phần II / Phần III
+      let part1 = [];
+      let part2 = [];
+      let part3 = [];
+      const examText = (sections.deontap || "").trim();
+
+      if (examText) {
+        const partRegex = /(?:^|\n)\s*(?:PHẦN|PHAN|DẠNG\s*THỨC|DANG\s*THUC)\s*(III|II|I|3|2|1)\b[^\n]*/gi;
+        const pMatches = [];
+        let pm;
+        while ((pm = partRegex.exec(examText)) !== null) {
+          const token = pm[1].toUpperCase();
+          const pKey = (token === "I" || token === "1") ? "p1" : ((token === "II" || token === "2") ? "p2" : "p3");
+          pMatches.push({ pKey, start: pm.index, contentStart: pm.index + pm[0].length });
+        }
+
+        if (pMatches.length > 0) {
+          for (let i = 0; i < pMatches.length; i++) {
+            const end = i + 1 < pMatches.length ? pMatches[i + 1].start : examText.length;
+            const seg = examText.slice(pMatches[i].contentStart, end).trim();
+            if (pMatches[i].pKey === "p1") part1.push(...parseMCQBlock(seg, "e1", boldHints));
+            else if (pMatches[i].pKey === "p2") part2.push(...parsePart2TrueFalseBlock(seg));
+            else part3.push(...parsePart3ShortAnswerBlock(seg));
+          }
+        } else {
+          // Tự động phân loại từng câu hỏi khi giáo viên không ghi tiêu đề PHẦN I / II / III
+          const qBlocks = examText.split(/(?=(?:^|\n)\s*(?:Câu|Cau)\s*\d+\s*[:.)])/i).map(s => s.trim()).filter(Boolean);
+          qBlocks.forEach(qb => {
+            if (/(?:^|\n|\s)\*?\s*A\*?\s*[.)]\s+/.test(qb) && /(?:^|\n|\s)\*?\s*B\*?\s*[.)]\s+/.test(qb)) {
+              part1.push(...parseMCQBlock(qb, "e1", boldHints));
+            } else if (/(?:^|\n)\s*\*?\s*a\s*[.)]\s+/i.test(qb) && /(?:^|\n)\s*\*?\s*b\s*[.)]\s+/i.test(qb)) {
+              part2.push(...parsePart2TrueFalseBlock(qb));
+            } else if (/^(?:Câu|Cau)\s*\d+\s*[:.)]/i.test(qb)) {
+              part3.push(...parsePart3ShortAnswerBlock(qb));
+            }
+          });
+        }
+      }
+
+      return {
+        id: "lesson_" + Date.now(),
+        grade,
+        chapter,
+        title,
+        subtitle,
+        theory,
+        flashcards,
+        practice,
+        exam: {
+          title: `Đề ôn tập — ${title}`,
+          standard: "QD764",
+          durationMinutes: 50,
+          part1,
+          part2,
+          part3
+        }
+      };
+    }
+
+    async function handleWordPdfImport(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+      if (!["docx", "pdf"].includes(ext)) {
+        showToast("Vui lòng chọn tệp Word (.docx) hoặc PDF (.pdf).", "warning");
+        event.target.value = "";
+        return;
+      }
+
+      showToast(`Đang đọc và tách nội dung từ tệp ${file.name}...`, "info");
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const extracted = ext === "docx"
+          ? await extractTextFromDocx(arrayBuffer)
+          : await extractTextFromPdf(arrayBuffer);
+
+        if (!extracted.text || !extracted.text.trim()) {
+          throw new Error("Không trích xuất được nội dung văn bản (tệp có thể là ảnh scan hoặc trống).");
+        }
+
+        const parsedLesson = parseLessonFromImportedText(extracted.text, file.name, extracted.html);
+        const examCount = parsedLesson.exam.part1.length + parsedLesson.exam.part2.length + parsedLesson.exam.part3.length;
+
+        AppState.cmsGrade = String(parsedLesson.grade);
+        AppState.cmsChapter = parsedLesson.chapter;
+        AppState.cmsLessonId = parsedLesson.id;
+        AppState.cmsDraftLesson = parsedLesson;
+        AppState.cmsImportNotice = {
+          fileName: file.name,
+          summary: `Khối ${parsedLesson.grade} • ${parsedLesson.chapter} • ${parsedLesson.theory.length} mục Lý thuyết • ${parsedLesson.flashcards.length} Flashcard • ${parsedLesson.practice.length} câu Vận dụng • ${examCount} câu Đề ôn tập (P.I: ${parsedLesson.exam.part1.length}, P.II: ${parsedLesson.exam.part2.length}, P.III: ${parsedLesson.exam.part3.length}).`
+        };
+
+        // Tự chuyển sang tab có nội dung phong phú nhất để giáo viên xem ngay
+        AppState.cmsSubTab = examCount > 0 && parsedLesson.theory.length <= 1 ? "part3" : "part1";
+        renderCmsDropdowns();
+        renderCmsEditor();
+        showToast(`Đã nhập tự động bài học "${parsedLesson.title}"! Kiểm tra rồi bấm "Lưu & Xuất bản ngay".`, "success");
+      } catch (err) {
+        console.error("Word/PDF import error:", err);
+        showToast("Lỗi nhập tệp Word/PDF: " + (err.message || err), "error");
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    /* =========================================================================
+       8C. CẬP NHẬT DANH SÁCH HỌC SINH TỪ FILE EXCEL (.XLSX, .XLS) -> bio_tqt/students
+       ========================================================================= */
+    function parseStudentsFromWorkbook(wb) {
+      const results = [];
+      (wb.SheetNames || []).forEach(sheetName => {
+        const ws = wb.Sheets[sheetName];
+        if (!ws) return;
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+        if (!rows || !rows.length) return;
+
+        let headerRowIdx = -1;
+        let nameCol = -1;
+        let firstNameCol = -1;
+        let lastNameCol = -1;
+        let classCol = -1;
+
+        for (let r = 0; r < Math.min(rows.length, 15); r++) {
+          const row = rows[r] || [];
+          let foundName = -1;
+          let foundFirst = -1;
+          let foundLast = -1;
+          let foundClass = -1;
+
+          row.forEach((cell, ci) => {
+            const norm = stripVietnameseDiacritics(String(cell || "")).toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+            if (!norm) return;
+            if (foundName < 0 && (norm === "ho va ten" || norm === "ho ten" || norm === "ten hoc sinh" || norm === "hoc sinh" || norm === "full name" || norm === "fullname" || norm === "name")) {
+              foundName = ci;
+            } else if (foundLast < 0 && (norm === "ho dem" || norm === "ho lot" || norm === "ho")) {
+              foundLast = ci;
+            } else if (foundFirst < 0 && (norm === "ten" || norm === "ten goi")) {
+              foundFirst = ci;
+            }
+            if (foundClass < 0 && (norm === "lop" || norm === "lop hoc" || norm === "ten lop" || norm === "class" || norm === "classname")) {
+              foundClass = ci;
+            }
+          });
+
+          if (foundName >= 0 || (foundLast >= 0 && foundFirst >= 0)) {
+            headerRowIdx = r;
+            nameCol = foundName;
+            lastNameCol = foundLast;
+            firstNameCol = foundFirst;
+            classCol = foundClass;
+            break;
+          }
+        }
+
+        if (headerRowIdx < 0) return;
+
+        const sheetAsClass = /^\d{2}[A-Za-z]\d+$/.test(sheetName.trim()) ? sheetName.trim().toUpperCase() : "";
+        for (let r = headerRowIdx + 1; r < rows.length; r++) {
+          const row = rows[r] || [];
+          const fullName = nameCol >= 0
+            ? String(row[nameCol] || "").trim()
+            : `${String(row[lastNameCol] || "").trim()} ${String(row[firstNameCol] || "").trim()}`.trim();
+          const cls = classCol >= 0 ? String(row[classCol] || "").trim() : sheetAsClass;
+          if (!fullName || !cls) continue;
+          results.push({ name: fullName, className: cls });
+        }
+      });
+      return normalizeStudentList(results);
+    }
+
+    async function handleStudentExcelImport(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (typeof XLSX === "undefined") {
+        showToast("Không tải được thư viện SheetJS (xlsx.full.min.js).", "error");
+        event.target.value = "";
+        return;
+      }
+
+      try {
+        const data = await file.arrayBuffer();
+        const wb = XLSX.read(data, { type: "array" });
+        const parsed = parseStudentsFromWorkbook(wb);
+
+        if (!parsed.length) {
+          throw new Error('Không tìm thấy dữ liệu hợp lệ. File Excel cần có cột "Họ và tên" và cột "Lớp" (VD: 10A1, 12A5).');
+        }
+
+        await StorageEngine.saveStudents(parsed);
+        const classList = Array.from(new Set(parsed.map(s => s.className))).sort(compareClassNames);
+        updateCmsStudentCountButton();
+        populateStudentLoginDropdowns();
+        populateScoreFilters();
+        if (AppState.activeTeacherTab === "dashboard") renderTeacherDashboard();
+        renderStudentListModalBody();
+
+        showToast(
+          `Đã cập nhật ${parsed.length} học sinh (${classList.length} lớp: ${classList.slice(0, 6).join(", ")}${classList.length > 6 ? "..." : ""}) lên Firebase (bio_tqt/students)!`,
+          "success"
+        );
+      } catch (err) {
+        console.error("Student Excel import error:", err);
+        showToast("Lỗi nhập danh sách học sinh Excel: " + (err.message || err), "error");
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    function openStudentListModal() {
+      const modal = document.getElementById("studentListModal");
+      if (!modal) return;
+      renderStudentListModalBody();
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeStudentListModal() {
+      const modal = document.getElementById("studentListModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderStudentListModalBody() {
+      const body = document.getElementById("studentListModalBody");
+      const filterSel = document.getElementById("modalStudentClassFilter");
+      if (!body || !filterSel) return;
+
+      const students = AppState.students || [];
+      const classes = Array.from(new Set(students.map(s => s.className))).sort(compareClassNames);
+      const prev = filterSel.value || "ALL";
+      filterSel.innerHTML = `<option value="ALL">Tất cả các lớp (${students.length} HS)</option>` +
+        classes.map(c => {
+          const cnt = students.filter(s => s.className === c).length;
+          return `<option value="${escapeHTML(c)}">Lớp ${escapeHTML(c)} (${cnt} HS)</option>`;
+        }).join("");
+      filterSel.value = classes.includes(prev) ? prev : "ALL";
+
+      const selectedClass = filterSel.value;
+      const list = selectedClass === "ALL" ? students : students.filter(s => s.className === selectedClass);
+
+      if (!list.length) {
+        body.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">Chưa có danh sách học sinh nào trên hệ thống. Hãy tải file Excel mẫu hoặc chọn file Excel có 2 cột <strong>"Họ và tên"</strong> và <strong>"Lớp"</strong> để tải lên.</div>`;
+        return;
+      }
+
+      body.innerHTML = `
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-500 uppercase">
+            <tr>
+              <th class="py-2.5 px-3 text-center w-12">STT</th>
+              <th class="py-2.5 px-3">Họ và tên</th>
+              <th class="py-2.5 px-3">Lớp</th>
+              <th class="py-2.5 px-3">Khối</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${list.map((s, idx) => `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2 px-3 text-center font-mono text-slate-500">${idx + 1}</td>
+                <td class="py-2 px-3 font-semibold text-slate-900">${escapeHTML(s.name)}</td>
+                <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-bold">${escapeHTML(s.className)}</span></td>
+                <td class="py-2 px-3 text-slate-600">Khối ${escapeHTML(s.grade)}</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+    }
+
+    function downloadSampleStudentExcel() {
+      if (typeof XLSX === "undefined") {
+        showToast("Không tải được thư viện SheetJS (XLSX).", "error");
+        return;
+      }
+      const sampleRows = [
+        { "STT": 1, "Họ và tên": "Nguyễn Minh Anh", "Lớp": "10A1" },
+        { "STT": 2, "Họ và tên": "Trần Quốc Bảo", "Lớp": "10A1" },
+        { "STT": 3, "Họ và tên": "Lê Thảo Nguyên", "Lớp": "10A2" },
+        { "STT": 4, "Họ và tên": "Phạm Gia Huy", "Lớp": "11A1" },
+        { "STT": 5, "Họ và tên": "Võ Thị Mỹ Linh", "Lớp": "12A1" },
+        { "STT": 6, "Họ và tên": "Đặng Hoàng Nam", "Lớp": "12A5" }
+      ];
+      const ws = XLSX.utils.json_to_sheet(sampleRows);
+      ws["!cols"] = [{ wch: 6 }, { wch: 26 }, { wch: 10 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "DanhSach_HocSinh");
+      XLSX.writeFile(wb, "Mau_DanhSach_HocSinh_THPT_TranQuocTuan.xlsx");
+      showToast("Đã tải file Excel mẫu Danh sách Học sinh (.xlsx)!", "success");
     }
 
     /* =========================================================================
@@ -4020,7 +5756,8 @@
         subject: "Sinh học THPT (GDPT 2018 - Kết nối tri thức)",
         exportedAt: new Date().toISOString(),
         curriculum: AppState.curriculum,
-        scores: AppState.scores
+        scores: AppState.scores,
+        students: AppState.students
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -4042,11 +5779,13 @@
           if (!Array.isArray(data.curriculum) || !Array.isArray(data.scores)) {
             throw new Error("Cấu trúc tệp JSON không hợp lệ.");
           }
-          await StorageEngine.replaceAllData(data.curriculum, data.scores);
+          await StorageEngine.replaceAllData(data.curriculum, data.scores, Array.isArray(data.students) ? data.students : null);
+          updateCmsStudentCountButton();
+          populateStudentLoginDropdowns();
           populateScoreFilters();
           if (AppState.activeTeacherTab === "dashboard") renderTeacherDashboard();
           else cmsSelectGrade(AppState.cmsGrade);
-          showToast(`Khôi phục thành công ${data.curriculum.length} bài học và ${data.scores.length} bản ghi điểm!`, "success");
+          showToast(`Khôi phục thành công ${data.curriculum.length} bài học, ${data.scores.length} bản ghi điểm${Array.isArray(data.students) ? ` và ${data.students.length} học sinh` : ""}!`, "success");
         } catch (err) {
           showToast("Lỗi đọc tệp sao lưu JSON: " + err.message, "error");
         }
@@ -4057,6 +5796,7 @@
 
     async function resetToFactorySampleData() {
       if (!confirm("Khôi phục toàn bộ bài học và 15 bảng điểm mẫu ban đầu? Dữ liệu chỉnh sửa trước đó sẽ bị ghi đè.")) return;
+      AppState.cmsImportNotice = null;
       await StorageEngine.replaceAllData(createDefaultCurriculum(), createDefaultScores());
       populateScoreFilters();
       cmsSelectGrade("12");
@@ -4070,7 +5810,7 @@
         ? "rounded-xl p-4 mb-4 text-sm bg-emerald-50 border border-emerald-200 text-emerald-900"
         : "rounded-xl p-4 mb-4 text-sm bg-amber-50 border border-amber-200 text-amber-900";
       banner.innerHTML = isCloud
-        ? `<strong>Trạng thái hiện tại: Đã kết nối Firebase Realtime Database.</strong> Toàn bộ bài học và điểm thi đang đồng bộ đám mây theo thời gian thực.`
+        ? `<strong>Trạng thái hiện tại: Đã kết nối Firebase Realtime Database.</strong> Toàn bộ bài học, danh sách học sinh (<code class="font-mono bg-white px-1 rounded">bio_tqt/students</code>) và điểm thi đang đồng bộ đám mây theo thời gian thực.`
         : `<strong>Trạng thái hiện tại: Chế độ Local Demo (localStorage).</strong> Biến <code class="font-mono bg-white px-1 rounded">firebaseConfig</code> chưa được điền mã nên hệ thống tự động lưu dữ liệu trên trình duyệt này. Bạn có thể dùng nút <em>Sao lưu / Khôi phục (.json)</em> hoặc điền mã Firebase theo 3 bước bên dưới để đồng bộ đa thiết bị trên GitHub Pages.`;
       const modal = document.getElementById("storageInfoModal");
       modal.classList.remove("hidden");
@@ -4087,13 +5827,19 @@
        10. KHỞI CHẠY ỨNG DỤNG
        ========================================================================= */
     document.addEventListener("DOMContentLoaded", () => {
-      populateClassOptions();
+      populateStudentLoginDropdowns();
 
       StorageEngine.init((changeType) => {
+        if (changeType === "students" || changeType === "all") {
+          populateStudentLoginDropdowns();
+          updateCmsStudentCountButton();
+        }
         if (!AppState.user) return;
         if (AppState.user.role === "student") {
           if (changeType === "curriculum" || changeType === "all") {
             selectStudentGrade(AppState.selectedGrade);
+          } else if (changeType === "scores") {
+            renderStudentDropdowns();
           }
         } else if (AppState.user.role === "teacher") {
           if (AppState.activeTeacherTab === "dashboard") {
@@ -4103,7 +5849,11 @@
               renderTeacherDashboard();
             }
           } else if (changeType === "curriculum" || changeType === "all") {
-            cmsSelectGrade(AppState.cmsGrade);
+            if (!AppState.cmsImportNotice) {
+              cmsSelectGrade(AppState.cmsGrade);
+            } else {
+              renderCmsDropdowns();
+            }
           }
         }
       });
