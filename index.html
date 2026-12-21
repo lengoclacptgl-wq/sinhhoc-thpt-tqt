@@ -2374,6 +2374,13 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       return true;
     }
 
+    function isStudentInExcelRoster(className, studentName) {
+      const roster = AppState.students || [];
+      if (!roster.length) return true;
+      const targetKey = normalizeStudentKey(className, studentName);
+      return roster.some(st => normalizeStudentKey(st.className, st.name) === targetKey);
+    }
+
     /* =========================================================================
        3B. KHO ĐỀ THI MẪU CHUẨN CẤU TRÚC QĐ 764 CHO CẢ 3 KHỐI (10 - 11 - 12)
        ========================================================================= */
@@ -2801,7 +2808,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         AppState.examResults = [];
         if (this.mode === "firebase" && this.db) {
           await Promise.all([
-            this.db.ref("bio_tqt/scores").remove(),
+            this.db.ref("bio_tqt/scores").set({ _meta: { version: 2, noDemoSeed: true } }),
             this.db.ref("bio_tqt/exam_results").remove()
           ]);
         } else {
@@ -3639,8 +3646,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
 
       if (studentsInClass.length > 0) {
         nameSel.innerHTML = `<option value="">-- Chọn Họ và tên (${studentsInClass.length} học sinh) --</option>` +
-          studentsInClass.map(s => `<option value="${escapeHTML(s.name)}">${escapeHTML(s.name)}</option>`).join("") +
-          `<option value="__MANUAL__">+ Không thấy tên? Nhập thủ công...</option>`;
+          studentsInClass.map(s => `<option value="${escapeHTML(s.name)}">${escapeHTML(s.name)}</option>`).join("");
         if (prevName && studentsInClass.some(s => s.name === prevName)) {
           nameSel.value = prevName;
         }
@@ -4967,18 +4973,11 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
 
       if (inClass.length > 0) {
         nameSel.innerHTML = `<option value="">-- Chọn Họ và tên (${inClass.length} học sinh) --</option>` +
-          inClass.map(s => `<option value="${escapeHTML(s.name)}">${escapeHTML(s.name)}</option>`).join("") +
-          `<option value="__MANUAL__">+ Nhập tên thủ công...</option>`;
+          inClass.map(s => `<option value="${escapeHTML(s.name)}">${escapeHTML(s.name)}</option>`).join("");
         if (targetName && inClass.some(s => s.name === targetName)) {
           nameSel.value = targetName;
-          if (manualWrap) manualWrap.classList.add("hidden");
-        } else if (targetName) {
-          nameSel.value = "__MANUAL__";
-          if (manualWrap) manualWrap.classList.remove("hidden");
-          if (manualInput) manualInput.value = targetName;
-        } else {
-          if (manualWrap) manualWrap.classList.add("hidden");
         }
+        if (manualWrap) manualWrap.classList.add("hidden");
       } else {
         nameSel.innerHTML = `<option value="__MANUAL__">-- Nhập Họ và tên học sinh bên dưới --</option>`;
         nameSel.value = "__MANUAL__";
@@ -5579,24 +5578,28 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
     }
 
     function getCombinedScoreRecords(sourceFilter = "ALL") {
-      const lessonRecs = (AppState.scores || []).map(s => ({
-        ...s,
-        source: "lesson",
-        sourceLabel: "Ôn tập theo bài",
-        grade: String(s.grade || inferGradeFromClass(s.className)),
-        itemId: s.lessonId || "",
-        itemTitle: s.lessonTitle || "",
-        examCategory: "Ôn tập theo bài"
-      }));
-      const bankRecs = (AppState.examResults || []).map(r => ({
-        ...r,
-        source: "exam_bank",
-        sourceLabel: "Kho Đề Thi",
-        grade: String(r.grade || inferGradeFromClass(r.className)),
-        itemId: r.examId || r.lessonId || "",
-        itemTitle: r.examTitle || r.lessonTitle || "",
-        examCategory: r.examCategory || "Kho Đề Thi"
-      }));
+      const lessonRecs = (AppState.scores || [])
+        .filter(s => isValidRealScoreRecord(s) && isStudentInExcelRoster(s.className, s.studentName))
+        .map(s => ({
+          ...s,
+          source: "lesson",
+          sourceLabel: "Ôn tập theo bài",
+          grade: String(s.grade || inferGradeFromClass(s.className)),
+          itemId: s.lessonId || "",
+          itemTitle: s.lessonTitle || "",
+          examCategory: "Ôn tập theo bài"
+        }));
+      const bankRecs = (AppState.examResults || [])
+        .filter(r => r && r.studentName && isStudentInExcelRoster(r.className, r.studentName))
+        .map(r => ({
+          ...r,
+          source: "exam_bank",
+          sourceLabel: "Kho Đề Thi",
+          grade: String(r.grade || inferGradeFromClass(r.className)),
+          itemId: r.examId || r.lessonId || "",
+          itemTitle: r.examTitle || r.lessonTitle || "",
+          examCategory: r.examCategory || "Kho Đề Thi"
+        }));
 
       if (sourceFilter === "lesson") return lessonRecs;
       if (sourceFilter === "exam_bank") return bankRecs;
@@ -5749,25 +5752,27 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         });
       });
 
-      // Gộp thêm học sinh đã nộp bài nhưng chưa có trong file Excel (để không sót điểm)
-      scoreMap.forEach((attempts, key) => {
-        if (matchedKeys.has(key)) return;
-        const sorted = [...attempts].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-        const best = sorted.reduce((acc, cur) => (!acc || Number(cur.total || 0) > Number(acc.total || 0)) ? cur : acc, null);
-        rows.push({
-          name: sorted[0].studentName,
-          className: String(sorted[0].className || "").trim().toUpperCase(),
-          submitted: true,
-          attemptCount: sorted.length,
-          bestScore: best ? Number(best.total || 0) : null,
-          bestP1: best ? Number(best.p1 || 0) : null,
-          bestP2: best ? Number(best.p2 || 0) : null,
-          bestP3: best ? Number(best.p3 || 0) : null,
-          latestTimestamp: sorted[0]?.timestamp || null,
-          lessonTitle: best?.itemTitle || "",
-          outsideRoster: true
+      // Chỉ hiển thị học sinh trong danh sách Excel chính thức (chỉ fallback nếu chưa tải file Excel nào)
+      if ((AppState.students || []).length === 0) {
+        scoreMap.forEach((attempts, key) => {
+          if (matchedKeys.has(key)) return;
+          const sorted = [...attempts].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+          const best = sorted.reduce((acc, cur) => (!acc || Number(cur.total || 0) > Number(acc.total || 0)) ? cur : acc, null);
+          rows.push({
+            name: sorted[0].studentName,
+            className: String(sorted[0].className || "").trim().toUpperCase(),
+            submitted: true,
+            attemptCount: sorted.length,
+            bestScore: best ? Number(best.total || 0) : null,
+            bestP1: best ? Number(best.p1 || 0) : null,
+            bestP2: best ? Number(best.p2 || 0) : null,
+            bestP3: best ? Number(best.p3 || 0) : null,
+            latestTimestamp: sorted[0]?.timestamp || null,
+            lessonTitle: best?.itemTitle || "",
+            outsideRoster: true
+          });
         });
-      });
+      }
 
       return rows.sort((a, b) => {
         const clsCmp = compareClassNames(a.className, b.className);
