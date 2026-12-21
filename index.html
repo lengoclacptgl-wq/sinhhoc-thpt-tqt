@@ -954,11 +954,18 @@
                 <h3 class="font-bold text-slate-900 text-base">Bảng điểm thời gian thực (Live Scoreboard)</h3>
                 <p class="text-xs text-slate-500">Hỗ trợ lọc theo nguồn: <strong>Ôn tập theo bài</strong> (<code class="font-mono">bio_tqt/scores</code>) hoặc <strong>Kho Đề Thi</strong> (<code class="font-mono">bio_tqt/exam_results</code>)</p>
               </div>
-              <button onclick="exportScoresToExcel()"
-                class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 w-fit">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                <span>Xuất Excel (.xlsx)</span>
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="confirmClearAllScores()"
+                  class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition inline-flex items-center gap-1.5 w-fit">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                  <span>Xóa toàn bộ bảng điểm</span>
+                </button>
+                <button onclick="exportScoresToExcel()"
+                  class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 w-fit">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                  <span>Xuất Excel (.xlsx)</span>
+                </button>
+              </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
@@ -2354,28 +2361,17 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
     }
 
     /* =========================================================================
-       3. DỮ LIỆU ĐIỂM GIẢ LẬP (15 HỌC SINH CÁC LỚP 10A1, 10A2, 12A1, 12A5)
+       3. DỮ LIỆU ĐIỂM MẶC ĐỊNH (ĐÃ TẮT CHẾ ĐỘ ĐIỂM GIẢ LẬP — CHỈ LƯU ĐIỂM THẬT)
        ========================================================================= */
     function createDefaultScores() {
-      const now = Date.now();
-      const m = 60 * 1000;
-      return [
-        { id: "sc-01", timestamp: now - 140 * m, studentName: "Nguyễn Minh Anh", grade: "12", className: "12A1", lessonId: "bio12-c1-b1", lessonTitle: "Chuyên đề Tổng hợp: DNA, Phiên mã, Dịch mã, Operon Lac & Quy luật di truyền", p1: 4.25, p2: 3.50, p3: 1.50, total: 9.25, durationSec: 2140, wrongQuestions: [{ id: "e12-1-q14", label: "Câu 14 (P.I) — Đột biến đồng nghĩa & thoái hóa" }, { id: "e12-1-p2-1", label: "Câu 1 (P.II) — Operon lac đột biến" }] },
-        { id: "sc-02", timestamp: now - 132 * m, studentName: "Trần Quốc Bảo", grade: "12", className: "12A1", lessonId: "bio12-c1-b1", lessonTitle: "Chuyên đề Tổng hợp: DNA, Phiên mã, Dịch mã, Operon Lac & Quy luật di truyền", p1: 3.75, p2: 3.00, p3: 1.25, total: 8.00, durationSec: 2420, wrongQuestions: [{ id: "e12-1-p2-3", label: "Câu 3 (P.II) — Phả hệ xác suất Aa" }, { id: "e12-1-p3-5", label: "Câu 5 (P.III) — Xác suất phả hệ (0,375)" }, { id: "e12-1-q10", label: "Câu 10 (P.I) — Hoán vị gene f=20%" }] },
-        { id: "sc-03", timestamp: now - 125 * m, studentName: "Lê Thị Thu Hà", grade: "12", className: "12A1", lessonId: "bio12-c1-b1", lessonTitle: "Chuyên đề Tổng hợp: DNA, Phiên mã, Dịch mã, Operon Lac & Quy luật di truyền", p1: 4.50, p2: 4.00, p3: 1.25, total: 9.75, durationSec: 1980, wrongQuestions: [{ id: "e12-1-p3-4", label: "Câu 4 (P.III) — Tương tác bổ sung 9:7" }] },
-        { id: "sc-04", timestamp: now - 118 * m, studentName: "Phạm Gia Huy", grade: "12", className: "12A1", lessonId: "bio12-c1-b1", lessonTitle: "Chuyên đề Tổng hợp: DNA, Phiên mã, Dịch mã, Operon Lac & Quy luật di truyền", p1: 3.25, p2: 2.00, p3: 1.00, total: 6.25, durationSec: 2690, wrongQuestions: [{ id: "e12-1-p2-1", label: "Câu 1 (P.II) — Operon lac đột biến" }, { id: "e12-1-p2-3", label: "Câu 3 (P.II) — Phả hệ xác suất Aa" }, { id: "e12-1-p3-2", label: "Câu 2 (P.III) — Số aa chuỗi hoàn chỉnh" }, { id: "e12-1-p3-5", label: "Câu 5 (P.III) — Xác suất phả hệ (0,375)" }] },
-        { id: "sc-05", timestamp: now - 108 * m, studentName: "Võ Ngọc Khánh Linh", grade: "12", className: "12A5", lessonId: "bio12-c1-b1", lessonTitle: "Chuyên đề Tổng hợp: DNA, Phiên mã, Dịch mã, Operon Lac & Quy luật di truyền", p1: 4.00, p2: 3.00, p3: 1.25, total: 8.25, durationSec: 2310, wrongQuestions: [{ id: "e12-1-p2-2", label: "Câu 2 (P.II) — Lai giống Lúa HVG" }, { id: "e12-1-p3-5", label: "Câu 5 (P.III) — Xác suất phả hệ (0,375)" }] },
-        { id: "sc-06", timestamp: now - 95 * m, studentName: "Đặng Hoàng Nam", grade: "12", className: "12A5", lessonId: "bio12-c1-b1", lessonTitle: "Chuyên đề Tổng hợp: DNA, Phiên mã, Dịch mã, Operon Lac & Quy luật di truyền", p1: 2.50, p2: 1.20, p3: 0.75, total: 4.45, durationSec: 2850, wrongQuestions: [{ id: "e12-1-p2-1", label: "Câu 1 (P.II) — Operon lac đột biến" }, { id: "e12-1-p2-2", label: "Câu 2 (P.II) — Lai giống Lúa HVG" }, { id: "e12-1-p2-3", label: "Câu 3 (P.II) — Phả hệ xác suất Aa" }, { id: "e12-1-p3-2", label: "Câu 2 (P.III) — Số aa chuỗi hoàn chỉnh" }, { id: "e12-1-p3-5", label: "Câu 5 (P.III) — Xác suất phả hệ (0,375)" }] },
-        { id: "sc-07", timestamp: now - 88 * m, studentName: "Bùi Thảo Nguyên", grade: "12", className: "12A5", lessonId: "bio12-c1-b1", lessonTitle: "Chuyên đề Tổng hợp: DNA, Phiên mã, Dịch mã, Operon Lac & Quy luật di truyền", p1: 3.50, p2: 2.50, p3: 1.00, total: 7.00, durationSec: 2510, wrongQuestions: [{ id: "e12-1-p2-3", label: "Câu 3 (P.II) — Phả hệ xác suất Aa" }, { id: "e12-1-p3-4", label: "Câu 4 (P.III) — Tương tác bổ sung 9:7" }, { id: "e12-1-p3-2", label: "Câu 2 (P.III) — Số aa chuỗi hoàn chỉnh" }] },
-        { id: "sc-08", timestamp: now - 76 * m, studentName: "Huỳnh Tấn Phát", grade: "12", className: "12A5", lessonId: "bio12-c1-b1", lessonTitle: "Chuyên đề Tổng hợp: DNA, Phiên mã, Dịch mã, Operon Lac & Quy luật di truyền", p1: 2.25, p2: 1.10, p3: 0.50, total: 3.85, durationSec: 2770, wrongQuestions: [{ id: "e12-1-p2-1", label: "Câu 1 (P.II) — Operon lac đột biến" }, { id: "e12-1-p2-3", label: "Câu 3 (P.II) — Phả hệ xác suất Aa" }, { id: "e12-1-p3-5", label: "Câu 5 (P.III) — Xác suất phả hệ (0,375)" }, { id: "e12-1-p3-4", label: "Câu 4 (P.III) — Tương tác bổ sung 9:7" }, { id: "e12-1-q10", label: "Câu 10 (P.I) — Hoán vị gene f=20%" }] },
-        { id: "sc-09", timestamp: now - 64 * m, studentName: "Ngô Phương Thảo", grade: "12", className: "12A1", lessonId: "bio12-c1-b1", lessonTitle: "Chuyên đề Tổng hợp: DNA, Phiên mã, Dịch mã, Operon Lac & Quy luật di truyền", p1: 4.00, p2: 3.25, p3: 1.50, total: 8.75, durationSec: 2205, wrongQuestions: [{ id: "e12-1-p2-1", label: "Câu 1 (P.II) — Operon lac đột biến" }, { id: "e12-1-q14", label: "Câu 14 (P.I) — Đột biến đồng nghĩa & thoái hóa" }] },
-        { id: "sc-10", timestamp: now - 52 * m, studentName: "Phan Đức Trọng", grade: "10", className: "10A1", lessonId: "bio10-c2-b1", lessonTitle: "Bài: Tế bào nhân thực & Vận chuyển các chất qua màng sinh chất", p1: 4.00, p2: 2.00, p3: 2.00, total: 8.00, durationSec: 1120, wrongQuestions: [{ id: "e10-1-p2-1", label: "Câu 1 (P.II) — Co nguyên sinh hành tím" }] },
-        { id: "sc-11", timestamp: now - 45 * m, studentName: "Trương Mỹ Duyên", grade: "10", className: "10A1", lessonId: "bio10-c2-b1", lessonTitle: "Bài: Tế bào nhân thực & Vận chuyển các chất qua màng sinh chất", p1: 4.00, p2: 4.00, p3: 1.00, total: 9.00, durationSec: 1050, wrongQuestions: [{ id: "e10-1-p3-1", label: "Câu 1 (P.III) — Số bào quan màng kép" }] },
-        { id: "sc-12", timestamp: now - 38 * m, studentName: "Nguyễn Tuấn Kiệt", grade: "10", className: "10A1", lessonId: "bio10-c2-b1", lessonTitle: "Bài: Tế bào nhân thực & Vận chuyển các chất qua màng sinh chất", p1: 3.00, p2: 2.00, p3: 1.00, total: 6.00, durationSec: 1340, wrongQuestions: [{ id: "e10-1-p2-1", label: "Câu 1 (P.II) — Co nguyên sinh hành tím" }, { id: "e10-1-p3-1", label: "Câu 1 (P.III) — Số bào quan màng kép" }] },
-        { id: "sc-13", timestamp: now - 29 * m, studentName: "Lý Hoàng Gia Bảo", grade: "10", className: "10A2", lessonId: "bio10-c2-b1", lessonTitle: "Bài: Tế bào nhân thực & Vận chuyển các chất qua màng sinh chất", p1: 3.00, p2: 1.00, p3: 1.00, total: 5.00, durationSec: 1410, wrongQuestions: [{ id: "e10-1-p2-1", label: "Câu 1 (P.II) — Co nguyên sinh hành tím" }, { id: "e10-1-q3", label: "Câu 3 (P.I) — Bơm Na+-K+ chủ động" }] },
-        { id: "sc-14", timestamp: now - 19 * m, studentName: "Đoàn Thanh Trúc", grade: "10", className: "10A2", lessonId: "bio10-c2-b1", lessonTitle: "Bài: Tế bào nhân thực & Vận chuyển các chất qua màng sinh chất", p1: 4.00, p2: 4.00, p3: 2.00, total: 10.00, durationSec: 980, wrongQuestions: [] },
-        { id: "sc-15", timestamp: now - 9 * m, studentName: "Vũ Nhật Minh", grade: "10", className: "10A2", lessonId: "bio10-c2-b1", lessonTitle: "Bài: Tế bào nhân thực & Vận chuyển các chất qua màng sinh chất", p1: 2.00, p2: 1.00, p3: 1.00, total: 4.00, durationSec: 1580, wrongQuestions: [{ id: "e10-1-p2-1", label: "Câu 1 (P.II) — Co nguyên sinh hành tím" }, { id: "e10-1-p3-1", label: "Câu 1 (P.III) — Số bào quan màng kép" }, { id: "e10-1-q3", label: "Câu 3 (P.I) — Bơm Na+-K+ chủ động" }] }
-      ];
+      return [];
+    }
+
+    function isValidRealScoreRecord(s) {
+      if (!s || typeof s !== "object" || !s.id || !s.studentName) return false;
+      // Loại bỏ hoàn toàn 15 bản ghi giả lập cũ (sc-01..sc-15) nếu còn tồn dư từ tab cũ
+      if (/^sc-(0[1-9]|1[0-5])$/.test(String(s.id))) return false;
+      return true;
     }
 
     /* =========================================================================
@@ -2597,7 +2593,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
           localStorage.setItem(LS_KEYS.EXAM_BANK, JSON.stringify(createDefaultExamBank()));
         }
         AppState.curriculum = hydrateCurriculum764(this.readLocal(LS_KEYS.CURRICULUM, createDefaultCurriculum()));
-        AppState.scores = this.readLocal(LS_KEYS.SCORES, []);
+        AppState.scores = this.readLocal(LS_KEYS.SCORES, []).filter(isValidRealScoreRecord);
         AppState.students = normalizeStudentList(this.readLocal(LS_KEYS.STUDENTS, []));
         AppState.examBank = this.readLocal(LS_KEYS.EXAM_BANK, createDefaultExamBank());
         AppState.examResults = this.readLocal(LS_KEYS.EXAM_RESULTS, []);
@@ -2609,7 +2605,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
             AppState.curriculum = this.readLocal(LS_KEYS.CURRICULUM, createDefaultCurriculum());
             this.onDataUpdate && this.onDataUpdate("curriculum");
           } else if (e.key === LS_KEYS.SCORES) {
-            AppState.scores = this.readLocal(LS_KEYS.SCORES, []);
+            AppState.scores = this.readLocal(LS_KEYS.SCORES, []).filter(isValidRealScoreRecord);
             this.onDataUpdate && this.onDataUpdate("scores");
           } else if (e.key === LS_KEYS.STUDENTS) {
             AppState.students = normalizeStudentList(this.readLocal(LS_KEYS.STUDENTS, []));
@@ -2674,7 +2670,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
             AppState.scores = [];
           } else {
             AppState.scores = Object.values(val)
-              .filter(s => s && typeof s === "object" && s.id && s.studentName)
+              .filter(isValidRealScoreRecord)
               .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
           }
           this.onDataUpdate && this.onDataUpdate("scores");
@@ -2798,6 +2794,21 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
           localStorage.setItem(LS_KEYS.EXAM_RESULTS, JSON.stringify(AppState.examResults));
         }
         this.onDataUpdate && this.onDataUpdate("exam_results");
+      },
+
+      async clearAllScores() {
+        AppState.scores = [];
+        AppState.examResults = [];
+        if (this.mode === "firebase" && this.db) {
+          await Promise.all([
+            this.db.ref("bio_tqt/scores").remove(),
+            this.db.ref("bio_tqt/exam_results").remove()
+          ]);
+        } else {
+          localStorage.setItem(LS_KEYS.SCORES, JSON.stringify([]));
+          localStorage.setItem(LS_KEYS.EXAM_RESULTS, JSON.stringify([]));
+        }
+        this.onDataUpdate && this.onDataUpdate("scores");
       },
 
       async replaceAllData(curriculum, scores, students = null, examBank = null, examResults = null) {
@@ -6100,6 +6111,19 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       }
       renderTeacherDashboard();
       showToast("Đã xóa bản ghi điểm.", "info");
+    }
+
+    async function confirmClearAllScores() {
+      const total = (AppState.scores || []).length + (AppState.examResults || []).length;
+      if (!total) {
+        showToast("Bảng điểm hiện đang trống.", "info");
+        return;
+      }
+      if (!confirm(`Bạn có chắc muốn xóa toàn bộ ${total} bản ghi điểm (Ôn tập theo bài & Kho Đề Thi) trên Firebase?`)) return;
+      await StorageEngine.clearAllScores();
+      populateScoreFilters();
+      renderTeacherDashboard();
+      showToast("Đã xóa toàn bộ dữ liệu bảng điểm!", "success");
     }
 
     function exportScoresToExcel() {
