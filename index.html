@@ -1120,10 +1120,16 @@
                 <span>Xóa bài đang chọn</span>
               </button>
 
-              <label class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer">
+              <label class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer" title="Tạo một bài học mới từ tệp Word (.docx) hoặc PDF (.pdf) kèm toàn bộ hình ảnh">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                <span>Nhập từ Word / PDF</span>
-                <input type="file" id="wordPdfImportInput" accept=".docx,.pdf" onchange="handleWordPdfImport(event)" class="hidden" />
+                <span>Nhập bài mới (Word / PDF)</span>
+                <input type="file" id="wordPdfImportInput" accept=".docx,.pdf" onchange="handleWordPdfImport(event, 'create')" class="hidden" />
+              </label>
+
+              <label class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer" title="Cập nhật đè nội dung & hình ảnh từ tệp Word/PDF vào ngay bài học đang mở">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <span>Cập nhật bài đang mở (Word / PDF)</span>
+                <input type="file" id="wordPdfUpdateCurrentInput" accept=".docx,.pdf" onchange="handleWordPdfImport(event, 'update')" class="hidden" />
               </label>
 
               <button type="button" onclick="openWordPdfGuideModal()" title="Xem hướng dẫn định dạng file Word / PDF"
@@ -1202,7 +1208,7 @@
           <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-4 border-b border-slate-200">
             <div>
               <h3 class="font-extrabold text-slate-900 text-base">Quản lý Kho Đề Thi Tổng Hợp (Khối 10 - 11 - 12)</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Biên soạn hoặc nhập tự động Đề thi từ Word / PDF chuẩn cấu trúc QĐ 764 — đồng bộ lên Firebase <code class="font-mono">bio_tqt/exam_bank</code>.</p>
+              <p class="text-xs text-slate-500 mt-0.5">Biên soạn, nhập mới hoặc cập nhật đè Đề thi (kèm toàn bộ hình ảnh) từ Word / PDF chuẩn QĐ 764 — đồng bộ lên Firebase <code class="font-mono">bio_tqt/exam_bank</code>.</p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
@@ -1218,10 +1224,16 @@
                 <span>Xóa đề đang chọn</span>
               </button>
 
-              <label class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer">
+              <label class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer" title="Tạo đề thi mới từ tệp Word (.docx) hoặc PDF (.pdf) kèm toàn bộ hình ảnh">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                <span>Nhập Đề Thi từ Word / PDF</span>
-                <input type="file" id="ebWordPdfImportInput" accept=".docx,.pdf" onchange="handleBankExamWordPdfImport(event)" class="hidden" />
+                <span>Nhập Đề mới (Word / PDF)</span>
+                <input type="file" id="ebWordPdfImportInput" accept=".docx,.pdf" onchange="handleBankExamWordPdfImport(event, 'create')" class="hidden" />
+              </label>
+
+              <label class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer" title="Cập nhật đè câu hỏi & hình ảnh từ tệp Word/PDF vào ngay đề thi đang mở">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <span>Cập nhật đề đang mở (Word / PDF)</span>
+                <input type="file" id="ebWordPdfUpdateCurrentInput" accept=".docx,.pdf" onchange="handleBankExamWordPdfImport(event, 'update')" class="hidden" />
               </label>
 
               <button type="button" onclick="openEbWordPdfGuideModal()"
@@ -3080,6 +3092,37 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         </figure>`;
     }
 
+    function renderBioItemFiguresHtml(item, compact = false) {
+      if (!item) return "";
+      const parts = [];
+      if (item.image) {
+        parts.push(renderBioFigureHtml(item.image, item.imageCaption || "", compact));
+      }
+      if (Array.isArray(item.extraImages) && item.extraImages.length) {
+        item.extraImages.forEach((extra, i) => {
+          const src = typeof extra === "string" ? extra : extra?.src;
+          const cap = typeof extra === "string" ? "" : (extra?.caption || "");
+          const html = renderBioFigureHtml(src, cap, compact);
+          if (html) parts.push(html);
+        });
+      }
+      return parts.join("");
+    }
+
+    function renderBioOptionImageHtml(q, optIdx) {
+      const src = q?.optionImages?.[optIdx];
+      const safeSrc = sanitizeImageSrc(src);
+      if (!safeSrc) return "";
+      return `
+        <div class="mt-2">
+          <img src="${escapeHTML(safeSrc)}" alt="Hình minh họa phương án ${["A", "B", "C", "D"][optIdx] || ""}"
+            data-caption="Hình minh họa phương án ${["A", "B", "C", "D"][optIdx] || ""}"
+            onclick="event.stopPropagation(); openImageLightboxFromEl(this)"
+            title="Bấm vào ảnh để phóng to"
+            class="max-h-36 max-w-full rounded-lg border border-slate-200 bg-white object-contain cursor-zoom-in" loading="lazy" />
+        </div>`;
+    }
+
     function estimateDataUrlKb(dataUrl) {
       if (!dataUrl || !dataUrl.startsWith("data:")) return 0;
       const commaIdx = dataUrl.indexOf(",");
@@ -3308,7 +3351,100 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                 </div>
               </div>
             </div>` : ""}
+          ${renderCmsExtraAndOptionImagesHtml(scope, collection, idx)}
         </div>`;
+    }
+
+    function renderCmsExtraAndOptionImagesHtml(scope, collection, idx) {
+      const target = getCmsImageTargetObject(scope, collection, idx);
+      if (!target) return "";
+      const safeScope = escapeHTML(scope);
+      const safeCol = escapeHTML(collection);
+      const chunks = [];
+
+      if (Array.isArray(target.extraImages) && target.extraImages.length) {
+        chunks.push(`
+          <div class="pt-1.5 border-t border-emerald-200/70">
+            <div class="text-[11px] font-bold text-emerald-900 mb-1.5">Ảnh bổ sung đính kèm (${target.extraImages.length} ảnh):</div>
+            <div class="flex flex-wrap gap-2">
+              ${target.extraImages.map((ex, ei) => {
+                const src = sanitizeImageSrc(typeof ex === "string" ? ex : ex?.src);
+                if (!src) return "";
+                return `
+                  <div class="relative inline-flex flex-col items-center p-1 rounded-lg bg-white border border-slate-200">
+                    <img src="${escapeHTML(src)}" alt="Ảnh bổ sung ${ei + 1}" onclick="openImageLightboxFromEl(this)" class="h-16 max-w-[120px] object-contain rounded cursor-zoom-in" />
+                    <button type="button" onclick="removeCmsExtraImage('${safeScope}', '${safeCol}', ${idx}, ${ei})" class="mt-1 text-[10px] font-bold text-rose-600 hover:underline">Xóa ảnh ${ei + 2}</button>
+                  </div>`;
+              }).join("")}
+            </div>
+          </div>`);
+      }
+
+      if (target.optionImages && typeof target.optionImages === "object") {
+        const letters = ["A", "B", "C", "D"];
+        const entries = Object.entries(target.optionImages).filter(([, v]) => sanitizeImageSrc(v));
+        if (entries.length) {
+          chunks.push(`
+            <div class="pt-1.5 border-t border-emerald-200/70">
+              <div class="text-[11px] font-bold text-emerald-900 mb-1.5">Ảnh minh họa các phương án (${entries.length} ảnh):</div>
+              <div class="flex flex-wrap gap-2">
+                ${entries.map(([oi, v]) => `
+                  <div class="relative inline-flex flex-col items-center p-1 rounded-lg bg-white border border-slate-200">
+                    <span class="text-[10px] font-bold text-emerald-800 mb-0.5">Đáp án ${letters[Number(oi)] || oi}</span>
+                    <img src="${escapeHTML(sanitizeImageSrc(v))}" alt="Ảnh đáp án ${letters[Number(oi)] || oi}" onclick="openImageLightboxFromEl(this)" class="h-16 max-w-[120px] object-contain rounded cursor-zoom-in" />
+                    <button type="button" onclick="removeCmsOptionImage('${safeScope}', '${safeCol}', ${idx}, ${Number(oi)})" class="mt-1 text-[10px] font-bold text-rose-600 hover:underline">Xóa</button>
+                  </div>`).join("")}
+              </div>
+            </div>`);
+        }
+      }
+      return chunks.join("");
+    }
+
+    function removeCmsExtraImage(scope, collection, idx, extraIdx) {
+      const target = getCmsImageTargetObject(scope, collection, idx);
+      if (!target || !Array.isArray(target.extraImages)) return;
+      target.extraImages.splice(extraIdx, 1);
+      rerenderCmsForScope(scope);
+      showToast("Đã xóa ảnh bổ sung.", "info");
+    }
+
+    function removeCmsOptionImage(scope, collection, idx, optIdx) {
+      const target = getCmsImageTargetObject(scope, collection, idx);
+      if (!target || !target.optionImages) return;
+      delete target.optionImages[optIdx];
+      rerenderCmsForScope(scope);
+      showToast("Đã xóa ảnh phương án.", "info");
+    }
+
+    async function handleCmsInsertInlineHtmlImage(event, scope, collection, idx, fieldName, textareaId) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const target = getCmsImageTargetObject(scope, collection, idx);
+      if (!target) {
+        event.target.value = "";
+        return;
+      }
+      try {
+        const dataUrl = await compressImageFileToDataUrl(file);
+        const kb = estimateDataUrlKb(dataUrl);
+        const figTag = `\n<figure class="bio-figure"><img src="${dataUrl}" alt="Hình ảnh minh họa Sinh học" onclick="event.stopPropagation(); openImageLightboxFromEl(this)" title="Bấm vào ảnh để phóng to" class="bio-figure-img" loading="lazy" /></figure>\n`;
+        const ta = textareaId ? document.getElementById(textareaId) : null;
+        const curVal = String(target[fieldName] || "");
+        if (ta && typeof ta.selectionStart === "number") {
+          const s = ta.selectionStart;
+          const e = ta.selectionEnd;
+          target[fieldName] = curVal.slice(0, s) + figTag + curVal.slice(e);
+        } else {
+          target[fieldName] = curVal + figTag;
+        }
+        rerenderCmsForScope(scope);
+        showToast(`Đã chèn ảnh trực tiếp vào nội dung HTML (${kb} KB)!`, "success");
+      } catch (err) {
+        showToast("Lỗi chèn ảnh vào nội dung: " + (err.message || err), "error");
+      } finally {
+        event.target.value = "";
+      }
     }
 
     function fmtScore(num) {
@@ -4158,7 +4294,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
             <button type="button" ${isAnswered ? 'disabled' : ''} onclick="answerPracticeQuestion('${lesson.id}', '${q.id}', ${oi})"
               class="w-full text-left p-3 rounded-xl border transition flex items-start gap-3 text-sm ${cls}">
               <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${badgeCls}">${letters[oi]}</span>
-              <span class="leading-relaxed">${escapeHTML(opt)}</span>
+              <span class="leading-relaxed flex-1 min-w-0">${escapeHTML(opt)}${renderBioOptionImageHtml(q, oi)}</span>
             </button>`;
         }).join("");
 
@@ -4173,7 +4309,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                   ${isRight ? '✓ Chính xác' : '✕ Chưa đúng'}
                 </span>` : ''}
             </div>
-            ${renderBioFigureHtml(q.image, q.imageCaption)}
+            ${renderBioItemFiguresHtml(q)}
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${optsHtml}</div>
             ${isAnswered ? `
               <div class="mt-4 p-4 rounded-xl border ${isRight ? 'bg-emerald-50/70 border-emerald-200' : 'bg-amber-50/80 border-amber-200'} animate-fade-in">
@@ -4465,7 +4601,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                       ${isSubmitted ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isRight ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${isRight ? '+0,25đ' : '0đ'}</span>` : ''}
                     </div>
                   </div>
-                  ${renderBioFigureHtml(q.image, q.imageCaption)}
+                  ${renderBioItemFiguresHtml(q)}
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                     ${q.options.map((opt, oi) => {
                       let optCls = "border-slate-200 bg-white hover:border-emerald-400 text-slate-700";
@@ -4488,7 +4624,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                         <button type="button" ${isSubmitted ? 'disabled' : ''} onclick="selectExamP1('${q.id}', ${oi})"
                           class="text-left p-3 rounded-xl border transition flex items-start gap-2.5 text-sm ${optCls}">
                           <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 ${bCls}">${letters[oi]}</span>
-                          <span>${escapeHTML(opt)}</span>
+                          <span class="flex-1 min-w-0">${escapeHTML(opt)}${renderBioOptionImageHtml(q, oi)}</span>
                         </button>`;
                     }).join("")}
                   </div>
@@ -4523,7 +4659,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                   </div>
                   <div class="text-sm text-slate-800 leading-relaxed mb-4 bg-slate-50 border border-slate-200/80 rounded-xl p-4 space-y-2">
                     <div>${q.context}</div>
-                    ${renderBioFigureHtml(q.image, q.imageCaption)}
+                    ${renderBioItemFiguresHtml(q)}
                   </div>
                   <div class="space-y-2.5">
                     ${q.statements.map((st, si) => {
@@ -4581,7 +4717,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                       ${isSubmitted ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isRight ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${isRight ? '+0,25đ' : '0đ'}</span>` : ''}
                     </div>
                   </div>
-                  ${renderBioFigureHtml(q.image, q.imageCaption)}
+                  ${renderBioItemFiguresHtml(q)}
                   <div class="flex flex-wrap items-center gap-3">
                     <label class="text-xs font-semibold text-slate-600">Đáp án của bạn:</label>
                     <input type="text" ${isSubmitted ? 'disabled' : ''} value="${escapeHTML(val)}"
@@ -5435,7 +5571,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                   ${renderMetaPill764(q, "part1")}
                 </div>
                 <p class="font-semibold text-slate-900 leading-relaxed">${escapeHTML(q.question)}</p>
-                ${renderBioFigureHtml(q.image, q.imageCaption)}
+                ${renderBioItemFiguresHtml(q)}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   ${(q.options || []).map((opt, oi) => {
                     const isSelected = chosen === oi;
@@ -5450,7 +5586,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                       <button type="button" ${submitted ? "disabled" : ""} onclick="selectBankExamP1('${escapeHTML(q.id)}', ${oi})"
                         class="text-left px-3.5 py-2.5 rounded-xl border transition text-sm flex items-start gap-2.5 ${cls}">
                         <span class="w-6 h-6 rounded-full border shrink-0 flex items-center justify-center text-xs font-bold ${isSelected ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-100 text-slate-700 border-slate-300'}">${["A", "B", "C", "D"][oi]}</span>
-                        <span class="leading-snug">${escapeHTML(opt)}</span>
+                        <span class="leading-snug flex-1 min-w-0">${escapeHTML(opt)}${renderBioOptionImageHtml(q, oi)}</span>
                       </button>`;
                   }).join("")}
                 </div>
@@ -5472,7 +5608,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                 <div class="font-bold text-teal-800 text-sm">Câu ${idx + 1}:</div>
                 <div class="text-sm text-slate-800 leading-relaxed bg-white p-3.5 rounded-xl border border-slate-200 space-y-2">
                   <div>${q.context}</div>
-                  ${renderBioFigureHtml(q.image, q.imageCaption)}
+                  ${renderBioItemFiguresHtml(q)}
                 </div>
                 <div class="space-y-2.5">
                   ${(q.statements || []).map((st, si) => {
@@ -5517,7 +5653,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                   ${renderMetaPill764(q, "part3")}
                 </div>
                 <p class="font-semibold text-slate-900 leading-relaxed">${escapeHTML(q.question)}</p>
-                ${renderBioFigureHtml(q.image, q.imageCaption)}
+                ${renderBioItemFiguresHtml(q)}
                 <div class="flex flex-wrap items-center gap-2.5">
                   <input type="text" ${submitted ? "disabled" : ""} value="${escapeHTML(val)}"
                     oninput="inputBankExamP3('${escapeHTML(q.id)}', this.value)"
@@ -6428,7 +6564,15 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                     </select>
                     <button onclick="AppState.cmsDraftLesson.theory.splice(${idx}, 1); renderCmsEditor();" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100">Xóa</button>
                   </div>
-                  <textarea rows="4" oninput="AppState.cmsDraftLesson.theory[${idx}].html = this.value"
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold text-slate-600">Nội dung kiến thức (hỗ trợ văn bản thuần, HTML, bảng &amp; nhiều ảnh nhúng trực tiếp):</span>
+                    <label class="px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-[11px] font-bold cursor-pointer transition inline-flex items-center gap-1">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                      <span>Chèn ảnh vào nội dung HTML</span>
+                      <input type="file" accept="image/*" onchange="handleCmsInsertInlineHtmlImage(event, 'lesson', 'theory', ${idx}, 'html', 'cmsTheoryTa_${idx}')" class="hidden" />
+                    </label>
+                  </div>
+                  <textarea id="cmsTheoryTa_${idx}" rows="4" oninput="AppState.cmsDraftLesson.theory[${idx}].html = this.value"
                     class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono bg-white" placeholder="Hỗ trợ văn bản thuần hoặc HTML (ul, strong, table...)">${escapeHTML(t.html)}</textarea>
                   ${renderCmsImageField("lesson", "theory", idx, t.image, t.imageCaption, "Hình ảnh minh họa mục kiến thức")}
                 </div>`).join("")}
@@ -6645,11 +6789,16 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
               <div class="space-y-3 max-h-80 overflow-y-auto pr-1">
                 ${exam.part2.map((q, idx) => `
                   <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                       <span class="text-xs font-bold text-teal-700">P.II — Câu ${idx + 1}</span>
-                      <button onclick="AppState.cmsDraftLesson.exam.part2.splice(${idx}, 1); renderCmsEditor();" class="text-xs text-rose-600 font-bold hover:underline">Xóa</button>
+                      <div class="flex items-center gap-2">
+                        <label class="px-2 py-0.5 rounded-md bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-[11px] font-bold cursor-pointer transition">+ Chèn ảnh vào ngữ liệu
+                          <input type="file" accept="image/*" onchange="handleCmsInsertInlineHtmlImage(event, 'lesson', 'exam.part2', ${idx}, 'context', 'cmsP2CtxTa_${idx}')" class="hidden" />
+                        </label>
+                        <button onclick="AppState.cmsDraftLesson.exam.part2.splice(${idx}, 1); renderCmsEditor();" class="text-xs text-rose-600 font-bold hover:underline">Xóa</button>
+                      </div>
                     </div>
-                    <textarea rows="2" oninput="AppState.cmsDraftLesson.exam.part2[${idx}].context = this.value"
+                    <textarea id="cmsP2CtxTa_${idx}" rows="2" oninput="AppState.cmsDraftLesson.exam.part2[${idx}].context = this.value"
                       class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" placeholder="Đoạn ngữ liệu / Bảng số liệu...">${escapeHTML(q.context)}</textarea>
                     ${renderCmsImageField("lesson", "exam.part2", idx, q.image, q.imageCaption, "Hình ảnh ngữ liệu / Đồ thị")}
                     ${q.statements.map((st, si) => {
@@ -7021,6 +7170,54 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       return { text: rawText, html, images, imageCount };
     }
 
+    async function pdfImageObjToDataUrl(imgObj) {
+      if (!imgObj || !imgObj.width || !imgObj.height) return "";
+      const w = imgObj.width;
+      const h = imgObj.height;
+      // Bỏ qua các đường kẻ, biểu tượng trang trí quá nhỏ
+      if (w < 45 || h < 45) return "";
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+
+        if (imgObj.bitmap) {
+          ctx.drawImage(imgObj.bitmap, 0, 0, w, h);
+        } else if (imgObj.data) {
+          const src = imgObj.data;
+          const imgData = ctx.createImageData(w, h);
+          const dst = imgData.data;
+          if (src.length === w * h * 4) {
+            dst.set(src);
+          } else if (src.length === w * h * 3) {
+            for (let s = 0, d = 0; s < src.length; s += 3, d += 4) {
+              dst[d] = src[s];
+              dst[d + 1] = src[s + 1];
+              dst[d + 2] = src[s + 2];
+              dst[d + 3] = 255;
+            }
+          } else if (src.length === w * h) {
+            for (let s = 0, d = 0; s < src.length; s++, d += 4) {
+              dst[d] = dst[d + 1] = dst[d + 2] = src[s];
+              dst[d + 3] = 255;
+            }
+          } else {
+            return "";
+          }
+          ctx.putImageData(imgData, 0, 0);
+        } else {
+          return "";
+        }
+        const rawUrl = canvas.toDataURL("image/png");
+        return await compressDataUrlImage(rawUrl);
+      } catch {
+        return "";
+      }
+    }
+
     async function extractTextFromPdf(arrayBuffer) {
       if (typeof pdfjsLib === "undefined") {
         throw new Error("Không tải được thư viện pdf.min.js. Vui lòng kiểm tra kết nối mạng.");
@@ -7030,6 +7227,17 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       }
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
       const pageTexts = [];
+      const images = {};
+      let imageCount = 0;
+
+      const multMat = (m1, m2) => [
+        m1[0] * m2[0] + m1[2] * m2[1],
+        m1[1] * m2[0] + m1[3] * m2[1],
+        m1[0] * m2[2] + m1[2] * m2[3],
+        m1[1] * m2[2] + m1[3] * m2[3],
+        m1[0] * m2[4] + m1[2] * m2[5] + m1[4],
+        m1[1] * m2[4] + m1[3] * m2[5] + m1[5]
+      ];
 
       for (let p = 1; p <= pdf.numPages; p++) {
         const page = await pdf.getPage(p);
@@ -7041,21 +7249,74 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
           const str = item.str;
           const x = item.transform ? item.transform[4] : 0;
           const y = item.transform ? item.transform[5] : 0;
-          let row = rows.find(r => Math.abs(r.y - y) <= 3.5);
+          let row = rows.find(r => !r.isImage && Math.abs(r.y - y) <= 3.5);
           if (!row) {
-            row = { y, items: [] };
+            row = { y, items: [], isImage: false };
             rows.push(row);
           }
           row.items.push({ x, str });
         });
+
+        // Trích xuất ảnh nhúng trong trang PDF kèm vị trí tọa độ Y tương ứng
+        try {
+          const opList = await page.getOperatorList();
+          const OPS = pdfjsLib.OPS || {};
+          const ctmStack = [];
+          let ctm = [1, 0, 0, 1, 0, 0];
+          const seenImgObjsOnPage = new Set();
+
+          for (let i = 0; i < (opList.fnArray || []).length; i++) {
+            const fn = opList.fnArray[i];
+            const args = opList.argsArray[i];
+            if (fn === OPS.save) {
+              ctmStack.push([...ctm]);
+            } else if (fn === OPS.restore) {
+              if (ctmStack.length) ctm = ctmStack.pop();
+            } else if (fn === OPS.transform && Array.isArray(args) && args.length >= 6) {
+              ctm = multMat(ctm, args);
+            } else if (fn === OPS.paintImageXObject || fn === OPS.paintInlineImageXObject || fn === OPS.paintJpegXObject) {
+              let imgObj = null;
+              if (fn === OPS.paintInlineImageXObject) {
+                imgObj = args?.[0];
+              } else {
+                const name = args?.[0];
+                if (!name || seenImgObjsOnPage.has(name)) continue;
+                seenImgObjsOnPage.add(name);
+                imgObj = await new Promise((resolve) => {
+                  let done = false;
+                  const timer = setTimeout(() => { if (!done) { done = true; resolve(null); } }, 600);
+                  try {
+                    const pool = String(name).startsWith("g_") ? page.commonObjs : page.objs;
+                    pool.get(name, (obj) => {
+                      if (!done) { done = true; clearTimeout(timer); resolve(obj); }
+                    });
+                  } catch {
+                    if (!done) { done = true; clearTimeout(timer); resolve(null); }
+                  }
+                });
+              }
+              const dataUrl = await pdfImageObjToDataUrl(imgObj);
+              if (dataUrl) {
+                const idx = imageCount++;
+                images[String(idx)] = dataUrl;
+                const imgY = ctm[5] + (ctm[3] || 0) * 0.5;
+                rows.push({ y: imgY, isImage: true, token: `[[BIO_IMG:${idx}]]` });
+              }
+            }
+          }
+        } catch (imgErr) {
+          console.warn("PDF image extraction skipped on page", p, imgErr);
+        }
+
         rows.sort((a, b) => b.y - a.y);
         const lines = rows.map(r => {
+          if (r.isImage) return r.token;
           r.items.sort((a, b) => a.x - b.x);
           return r.items.map(i => i.str).join(" ").replace(/\s+/g, " ").trim();
         }).filter(Boolean);
         pageTexts.push(lines.join("\n"));
       }
-      return { text: pageTexts.join("\n"), html: "" };
+      return { text: pageTexts.join("\n"), html: "", images, imageCount };
     }
 
     function stripVietnameseDiacritics(str) {
@@ -7184,14 +7445,23 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
           explanation: stripBioImgTokens(current.explanation)
         };
         if (current.image) item.image = current.image;
+        if (current.extraImages && current.extraImages.length) item.extraImages = current.extraImages;
+        if (current.optionImages && Object.keys(current.optionImages).length) item.optionImages = current.optionImages;
         questions.push(item);
       };
 
       expandedLines.forEach(line => {
         const imgTok = line.match(/^\[\[BIO_IMG:(\d+)\]\]$/);
         if (imgTok) {
-          if (current && imageMap && imageMap[imgTok[1]] && !current.image) {
-            current.image = imageMap[imgTok[1]];
+          const imgSrc = imageMap && imageMap[imgTok[1]];
+          if (current && imgSrc) {
+            if (current.lastOptIdx >= 0 && current.lastOptIdx <= 3 && !current.optionImages[current.lastOptIdx]) {
+              current.optionImages[current.lastOptIdx] = imgSrc;
+            } else if (!current.image) {
+              current.image = imgSrc;
+            } else {
+              current.extraImages.push(imgSrc);
+            }
           }
           return;
         }
@@ -7211,7 +7481,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
             if (metaMatch[2]) competency = metaMatch[2].toUpperCase();
             qText = qText.slice(metaMatch[0].length).trim();
           }
-          current = { qNum: Number(qMatch[1]) || qIndex, question: qText, options: ["", "", "", ""], answer: null, explanation: "", level, competency, lastOptIdx: -1, image: "" };
+          current = { qNum: Number(qMatch[1]) || qIndex, question: qText, options: ["", "", "", ""], answer: null, explanation: "", level, competency, lastOptIdx: -1, image: "", extraImages: [], optionImages: {} };
           return;
         }
 
@@ -7286,14 +7556,17 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
           statements: stmts
         };
         if (current.image) item.image = current.image;
+        if (current.extraImages && current.extraImages.length) item.extraImages = current.extraImages;
         questions.push(item);
       };
 
       lines.forEach(line => {
         const imgTok = line.match(/^\[\[BIO_IMG:(\d+)\]\]$/);
         if (imgTok) {
-          if (current && imageMap && imageMap[imgTok[1]] && !current.image) {
-            current.image = imageMap[imgTok[1]];
+          const imgSrc = imageMap && imageMap[imgTok[1]];
+          if (current && imgSrc) {
+            if (!current.image) current.image = imgSrc;
+            else current.extraImages.push(imgSrc);
           }
           return;
         }
@@ -7301,11 +7574,11 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         const qMatch = line.match(/^(?:Câu|Cau)\s*\d+\s*[:.)]\s*(.*)$/i);
         if (qMatch) {
           flush();
-          current = { context: qMatch[1].trim(), statements: [null, null, null, null], lastStmtIdx: -1, image: "" };
+          current = { context: qMatch[1].trim(), statements: [null, null, null, null], lastStmtIdx: -1, image: "", extraImages: [] };
           return;
         }
         if (!current) {
-          current = { context: line, statements: [null, null, null, null], lastStmtIdx: -1, image: "" };
+          current = { context: line, statements: [null, null, null, null], lastStmtIdx: -1, image: "", extraImages: [] };
           return;
         }
 
@@ -7387,14 +7660,17 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
           explanation: stripBioImgTokens(current.explanation || "")
         };
         if (current.image) item.image = current.image;
+        if (current.extraImages && current.extraImages.length) item.extraImages = current.extraImages;
         questions.push(item);
       };
 
       lines.forEach(line => {
         const imgTok = line.match(/^\[\[BIO_IMG:(\d+)\]\]$/);
         if (imgTok) {
-          if (current && imageMap && imageMap[imgTok[1]] && !current.image) {
-            current.image = imageMap[imgTok[1]];
+          const imgSrc = imageMap && imageMap[imgTok[1]];
+          if (current && imgSrc) {
+            if (!current.image) current.image = imgSrc;
+            else current.extraImages.push(imgSrc);
           }
           return;
         }
@@ -7402,7 +7678,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         const qMatch = line.match(/^(?:Câu|Cau)\s*\d+\s*[:.)]\s*(.*)$/i);
         if (qMatch) {
           flush();
-          current = { question: qMatch[1].trim(), answer: "", unit: "", explanation: "", level: "Vận dụng", competency: "VD", image: "" };
+          current = { question: qMatch[1].trim(), answer: "", unit: "", explanation: "", level: "Vận dụng", competency: "VD", image: "", extraImages: [] };
           return;
         }
         if (!current) return;
@@ -7468,15 +7744,22 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         const flushBlock = () => {
           if (!currentBlock) return;
           const items = currentBlock.lines;
-          const bulletCount = items.filter(l => /^[-•*+]\s+/.test(l)).length;
+          const textLines = items.filter(it => it.type === "text");
+          const hasInlineImg = items.some(it => it.type === "img");
+          const bulletCount = textLines.filter(it => /^[-•*+]\s+/.test(it.val)).length;
           let html = "";
-          if (bulletCount >= Math.max(1, Math.floor(items.length / 2))) {
+          if (!hasInlineImg && bulletCount >= Math.max(1, Math.floor(textLines.length / 2))) {
             html = `<ul class="list-disc pl-5 space-y-1.5 text-sm leading-relaxed text-slate-700">\n` +
-              items.map(l => `  <li>${escapeHTML(l.replace(/^[-•*+]\s+/, ""))}</li>`).join("\n") +
+              textLines.map(it => `  <li>${escapeHTML(it.val.replace(/^[-•*+]\s+/, ""))}</li>`).join("\n") +
               `\n</ul>`;
           } else {
             html = `<div class="space-y-2 text-sm leading-relaxed text-slate-700">\n` +
-              items.map(l => `  <p>${escapeHTML(l)}</p>`).join("\n") +
+              items.map(it => {
+                if (it.type === "img") {
+                  return `  <figure class="bio-figure"><img src="${escapeHTML(it.val)}" alt="Hình minh họa Sinh học" onclick="event.stopPropagation(); openImageLightboxFromEl(this)" title="Bấm vào ảnh để phóng to" class="bio-figure-img" loading="lazy" /></figure>`;
+                }
+                return `  <p>${escapeHTML(it.val)}</p>`;
+              }).join("\n") +
               `\n</div>`;
           }
           const meta = inferTheoryType(currentBlock.heading);
@@ -7489,8 +7772,14 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
           const imgTok = line.match(/^\[\[BIO_IMG:(\d+)\]\]$/);
           if (imgTok) {
             if (!currentBlock) currentBlock = { heading: "I. Kiến thức trọng tâm", lines: [], image: "" };
-            if (imageMap && imageMap[imgTok[1]] && !currentBlock.image) {
-              currentBlock.image = imageMap[imgTok[1]];
+            const imgSrc = imageMap && imageMap[imgTok[1]];
+            if (imgSrc) {
+              if (!currentBlock.image) {
+                currentBlock.image = imgSrc;
+              } else {
+                // Ảnh thứ 2 trở đi được nhúng trực tiếp đúng vị trí trong nội dung HTML của mục kiến thức
+                currentBlock.lines.push({ type: "img", val: imgSrc });
+              }
             }
             return;
           }
@@ -7501,7 +7790,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
           } else {
             if (!currentBlock) currentBlock = { heading: "I. Kiến thức trọng tâm", lines: [], image: "" };
             const cleanLine = stripBioImgTokens(line);
-            if (cleanLine) currentBlock.lines.push(cleanLine);
+            if (cleanLine) currentBlock.lines.push({ type: "text", val: cleanLine });
           }
         });
         flushBlock();
@@ -7672,11 +7961,30 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         theory,
         flashcards,
         practice,
-        exam: examObj
+        exam: examObj,
+        _importMeta: {
+          hasKhoi: Boolean(stripBioImgTokens(sections.khoi)),
+          hasChuong: Boolean(stripBioImgTokens(sections.chuong)),
+          hasTenBai: Boolean(stripBioImgTokens(sections.tenbai)),
+          hasMoTa: Boolean(stripBioImgTokens(sections.mota)),
+          hasTheory: Boolean(sections.lythuyet && sections.lythuyet.trim()),
+          hasFlashcard: Boolean(sections.flashcard && sections.flashcard.trim()) || flashcards.length > 1,
+          hasPractice: practice.length > 0,
+          hasExam: (part1.length + part2.length + part3.length) > 0 || Boolean(examIntroImg)
+        }
       };
     }
 
-    async function handleWordPdfImport(event) {
+    function countImagesInQuestionList(list) {
+      return (list || []).reduce((sum, q) => {
+        if (!q) return sum;
+        const optCnt = q.optionImages ? Object.values(q.optionImages).filter(Boolean).length : 0;
+        const extraCnt = Array.isArray(q.extraImages) ? q.extraImages.filter(Boolean).length : 0;
+        return sum + (q.image ? 1 : 0) + extraCnt + optCnt;
+      }, 0);
+    }
+
+    async function handleWordPdfImport(event, mode = "create") {
       const file = event.target.files?.[0];
       if (!file) return;
       const ext = (file.name.split(".").pop() || "").toLowerCase();
@@ -7686,7 +7994,13 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         return;
       }
 
-      showToast(`Đang đọc và tách nội dung (kèm hình ảnh) từ tệp ${file.name}...`, "info");
+      const isUpdateCurrent = mode === "update" && Boolean(AppState.cmsDraftLesson);
+      showToast(
+        isUpdateCurrent
+          ? `Đang cập nhật bài đang mở (kèm hình ảnh) từ tệp ${file.name}...`
+          : `Đang đọc và tách nội dung bài mới (kèm hình ảnh) từ tệp ${file.name}...`,
+        "info"
+      );
       try {
         const arrayBuffer = await file.arrayBuffer();
         const extracted = ext === "docx"
@@ -7698,30 +8012,65 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         }
 
         const parsedLesson = parseLessonFromImportedText(extracted.text, file.name, extracted.html, extracted.images || {});
-        const examCount = parsedLesson.exam.part1.length + parsedLesson.exam.part2.length + parsedLesson.exam.part3.length;
-        const attachedImgCount =
-          (parsedLesson.theory || []).filter(t => t.image).length +
-          (parsedLesson.flashcards || []).filter(f => f.image).length +
-          (parsedLesson.practice || []).filter(q => q.image).length +
-          (parsedLesson.exam.image ? 1 : 0) +
-          (parsedLesson.exam.part1 || []).filter(q => q.image).length +
-          (parsedLesson.exam.part2 || []).filter(q => q.image).length +
-          (parsedLesson.exam.part3 || []).filter(q => q.image).length;
+        const meta = parsedLesson._importMeta || {};
+        delete parsedLesson._importMeta;
 
-        AppState.cmsGrade = String(parsedLesson.grade);
-        AppState.cmsChapter = parsedLesson.chapter;
-        AppState.cmsLessonId = parsedLesson.id;
-        AppState.cmsDraftLesson = parsedLesson;
+        let finalLesson = parsedLesson;
+        if (isUpdateCurrent) {
+          const cur = JSON.parse(JSON.stringify(AppState.cmsDraftLesson));
+          finalLesson = {
+            ...cur,
+            id: cur.id,
+            grade: meta.hasKhoi ? parsedLesson.grade : cur.grade,
+            chapter: meta.hasChuong ? parsedLesson.chapter : cur.chapter,
+            title: meta.hasTenBai ? parsedLesson.title : cur.title,
+            subtitle: meta.hasMoTa ? parsedLesson.subtitle : cur.subtitle,
+            theory: meta.hasTheory ? parsedLesson.theory : (cur.theory || []),
+            flashcards: meta.hasFlashcard ? parsedLesson.flashcards : (cur.flashcards || []),
+            practice: meta.hasPractice ? parsedLesson.practice : (cur.practice || []),
+            exam: meta.hasExam ? {
+              ...(cur.exam || {}),
+              ...parsedLesson.exam,
+              title: meta.hasTenBai ? parsedLesson.exam.title : (cur.exam?.title || parsedLesson.exam.title),
+              durationMinutes: cur.exam?.durationMinutes || parsedLesson.exam.durationMinutes
+            } : (cur.exam || parsedLesson.exam)
+          };
+        }
+
+        const examCount = (finalLesson.exam?.part1?.length || 0) + (finalLesson.exam?.part2?.length || 0) + (finalLesson.exam?.part3?.length || 0);
+        const inlineTheoryImgs = (finalLesson.theory || []).reduce((s, t) => s + ((String(t.html || "").match(/<img\b/gi) || []).length), 0);
+        const attachedImgCount =
+          (finalLesson.theory || []).filter(t => t.image).length +
+          inlineTheoryImgs +
+          (finalLesson.flashcards || []).filter(f => f.image).length +
+          countImagesInQuestionList(finalLesson.practice) +
+          (finalLesson.exam?.image ? 1 : 0) +
+          countImagesInQuestionList(finalLesson.exam?.part1) +
+          countImagesInQuestionList(finalLesson.exam?.part2) +
+          countImagesInQuestionList(finalLesson.exam?.part3);
+
+        AppState.cmsGrade = String(finalLesson.grade);
+        AppState.cmsChapter = finalLesson.chapter;
+        AppState.cmsLessonId = finalLesson.id;
+        AppState.cmsDraftLesson = finalLesson;
         AppState.cmsImportNotice = {
           fileName: file.name,
-          summary: `Khối ${parsedLesson.grade} • ${parsedLesson.chapter} • ${parsedLesson.theory.length} mục Lý thuyết • ${parsedLesson.flashcards.length} Flashcard • ${parsedLesson.practice.length} câu Vận dụng • ${examCount} câu Đề ôn tập (P.I: ${parsedLesson.exam.part1.length}, P.II: ${parsedLesson.exam.part2.length}, P.III: ${parsedLesson.exam.part3.length})${attachedImgCount ? ` • ${attachedImgCount} hình ảnh đính kèm` : ""}.`
+          summary: `${isUpdateCurrent ? "[Cập nhật bài đang mở] " : "[Bài mới] "}Khối ${finalLesson.grade} • ${finalLesson.chapter} • ${finalLesson.theory.length} mục Lý thuyết • ${finalLesson.flashcards.length} Flashcard • ${finalLesson.practice.length} câu Vận dụng • ${examCount} câu Đề ôn tập (P.I: ${finalLesson.exam.part1.length}, P.II: ${finalLesson.exam.part2.length}, P.III: ${finalLesson.exam.part3.length})${attachedImgCount ? ` • ${attachedImgCount} hình ảnh trong nội dung` : ""}.`
         };
 
-        // Tự chuyển sang tab có nội dung phong phú nhất để giáo viên xem ngay
-        AppState.cmsSubTab = examCount > 0 && parsedLesson.theory.length <= 1 ? "part3" : "part1";
+        // Tự chuyển sang tab có nội dung vừa cập nhật để giáo viên xem ngay
+        if (meta.hasExam && !meta.hasTheory && !meta.hasPractice) AppState.cmsSubTab = "part3";
+        else if (meta.hasPractice && !meta.hasTheory) AppState.cmsSubTab = "part2";
+        else AppState.cmsSubTab = (examCount > 0 && finalLesson.theory.length <= 1) ? "part3" : "part1";
+
         renderCmsDropdowns();
         renderCmsEditor();
-        showToast(`Đã nhập tự động bài học "${parsedLesson.title}"! Kiểm tra rồi bấm "Lưu & Xuất bản ngay".`, "success");
+        showToast(
+          isUpdateCurrent
+            ? `Đã cập nhật nội dung "${finalLesson.title}"${attachedImgCount ? ` kèm ${attachedImgCount} hình ảnh` : ""}! Bấm "Lưu & Xuất bản ngay" để đồng bộ.`
+            : `Đã nhập bài học mới "${finalLesson.title}"${attachedImgCount ? ` kèm ${attachedImgCount} hình ảnh` : ""}! Bấm "Lưu & Xuất bản ngay" để đồng bộ.`,
+          "success"
+        );
       } catch (err) {
         console.error("Word/PDF import error:", err);
         showToast("Lỗi nhập tệp Word/PDF: " + (err.message || err), "error");
@@ -8271,13 +8620,24 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         standard: "QD764",
         part1,
         part2,
-        part3
+        part3,
+        _importMeta: {
+          hasKhoi: Boolean(stripBioImgTokens(sections.khoi)),
+          hasKyThi: Boolean(stripBioImgTokens(sections.kythi)),
+          hasTenDe: Boolean(stripBioImgTokens(sections.tende)),
+          hasThoiGian: Boolean(stripBioImgTokens(sections.thoigian)),
+          hasMoTa: Boolean(stripBioImgTokens(sections.mota)),
+          hasIntroImg: Boolean(examIntroImg),
+          hasPart1: part1.length > 0,
+          hasPart2: part2.length > 0,
+          hasPart3: part3.length > 0
+        }
       };
       if (examIntroImg) examObj.image = examIntroImg;
       return examObj;
     }
 
-    async function handleBankExamWordPdfImport(event) {
+    async function handleBankExamWordPdfImport(event, mode = "create") {
       const file = event.target.files?.[0];
       if (!file) return;
       const ext = (file.name.split(".").pop() || "").toLowerCase();
@@ -8287,7 +8647,13 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         return;
       }
 
-      showToast(`Đang bóc tách đề thi (kèm hình ảnh) từ tệp ${file.name}...`, "info");
+      const isUpdateCurrent = mode === "update" && Boolean(AppState.ebCmsDraftExam);
+      showToast(
+        isUpdateCurrent
+          ? `Đang cập nhật đề đang mở (kèm hình ảnh) từ tệp ${file.name}...`
+          : `Đang bóc tách đề mới (kèm hình ảnh) từ tệp ${file.name}...`,
+        "info"
+      );
       try {
         const arrayBuffer = await file.arrayBuffer();
         const extracted = ext === "docx"
@@ -8299,24 +8665,52 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         }
 
         const parsedExam = parseBankExamFromImportedText(extracted.text, file.name, extracted.html, extracted.images || {});
-        const attachedImgCount =
-          (parsedExam.image ? 1 : 0) +
-          (parsedExam.part1 || []).filter(q => q.image).length +
-          (parsedExam.part2 || []).filter(q => q.image).length +
-          (parsedExam.part3 || []).filter(q => q.image).length;
+        const meta = parsedExam._importMeta || {};
+        delete parsedExam._importMeta;
 
-        AppState.ebCmsGrade = String(parsedExam.grade);
+        let finalExam = parsedExam;
+        if (isUpdateCurrent) {
+          const cur = JSON.parse(JSON.stringify(AppState.ebCmsDraftExam));
+          const hasAnyPart = meta.hasPart1 || meta.hasPart2 || meta.hasPart3;
+          finalExam = {
+            ...cur,
+            id: cur.id,
+            grade: meta.hasKhoi ? parsedExam.grade : cur.grade,
+            category: meta.hasKyThi ? parsedExam.category : cur.category,
+            title: meta.hasTenDe ? parsedExam.title : cur.title,
+            subtitle: meta.hasMoTa ? parsedExam.subtitle : cur.subtitle,
+            durationMinutes: meta.hasThoiGian ? parsedExam.durationMinutes : (cur.durationMinutes || parsedExam.durationMinutes),
+            image: meta.hasIntroImg ? parsedExam.image : (cur.image || ""),
+            imageCaption: meta.hasIntroImg ? "" : (cur.imageCaption || ""),
+            part1: hasAnyPart ? parsedExam.part1 : (cur.part1 || []),
+            part2: hasAnyPart ? parsedExam.part2 : (cur.part2 || []),
+            part3: hasAnyPart ? parsedExam.part3 : (cur.part3 || [])
+          };
+        }
+
+        const attachedImgCount =
+          (finalExam.image ? 1 : 0) +
+          countImagesInQuestionList(finalExam.part1) +
+          countImagesInQuestionList(finalExam.part2) +
+          countImagesInQuestionList(finalExam.part3);
+
+        AppState.ebCmsGrade = String(finalExam.grade);
         AppState.ebCmsCategory = "ALL";
-        AppState.ebCmsExamId = parsedExam.id;
-        AppState.ebCmsDraftExam = parsedExam;
+        AppState.ebCmsExamId = finalExam.id;
+        AppState.ebCmsDraftExam = finalExam;
         AppState.ebCmsImportNotice = {
           fileName: file.name,
-          summary: `Khối ${parsedExam.grade} • ${parsedExam.category} • ${parsedExam.durationMinutes} phút • Phần I: ${parsedExam.part1.length} câu • Phần II: ${parsedExam.part2.length} câu • Phần III: ${parsedExam.part3.length} câu${attachedImgCount ? ` • ${attachedImgCount} hình ảnh đính kèm` : ""}.`
+          summary: `${isUpdateCurrent ? "[Cập nhật đề đang mở] " : "[Đề mới] "}Khối ${finalExam.grade} • ${finalExam.category} • ${finalExam.durationMinutes} phút • Phần I: ${finalExam.part1.length} câu • Phần II: ${finalExam.part2.length} câu • Phần III: ${finalExam.part3.length} câu${attachedImgCount ? ` • ${attachedImgCount} hình ảnh trong nội dung` : ""}.`
         };
 
         renderEbCmsDropdowns();
         renderEbCmsEditor();
-        showToast(`Đã bóc tách tự động đề "${parsedExam.title}"${attachedImgCount ? ` kèm ${attachedImgCount} hình ảnh` : ""}! Kiểm tra rồi bấm "Lưu & Xuất bản Đề thi ngay".`, "success");
+        showToast(
+          isUpdateCurrent
+            ? `Đã cập nhật đề "${finalExam.title}"${attachedImgCount ? ` kèm ${attachedImgCount} hình ảnh` : ""}! Bấm "Lưu & Xuất bản Đề thi ngay" để đồng bộ.`
+            : `Đã bóc tách đề mới "${finalExam.title}"${attachedImgCount ? ` kèm ${attachedImgCount} hình ảnh` : ""}! Bấm "Lưu & Xuất bản Đề thi ngay" để đồng bộ.`,
+          "success"
+        );
       } catch (err) {
         console.error("Bank exam Word/PDF import error:", err);
         showToast("Lỗi nhập đề thi Word/PDF: " + (err.message || err), "error");
@@ -8458,11 +8852,16 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
             <div class="space-y-3 max-h-80 overflow-y-auto pr-1">
               ${(draft.part2 || []).map((q, idx) => `
                 <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-xs font-bold text-teal-700">P.II — Câu ${idx + 1}</span>
-                    <button onclick="AppState.ebCmsDraftExam.part2.splice(${idx}, 1); renderEbCmsEditor();" class="text-xs text-rose-600 font-bold hover:underline">Xóa</button>
+                    <div class="flex items-center gap-2">
+                      <label class="px-2 py-0.5 rounded-md bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-[11px] font-bold cursor-pointer transition">+ Chèn ảnh vào ngữ liệu
+                        <input type="file" accept="image/*" onchange="handleCmsInsertInlineHtmlImage(event, 'exam_bank', 'part2', ${idx}, 'context', 'ebP2CtxTa_${idx}')" class="hidden" />
+                      </label>
+                      <button onclick="AppState.ebCmsDraftExam.part2.splice(${idx}, 1); renderEbCmsEditor();" class="text-xs text-rose-600 font-bold hover:underline">Xóa</button>
+                    </div>
                   </div>
-                  <textarea rows="2" oninput="AppState.ebCmsDraftExam.part2[${idx}].context = this.value"
+                  <textarea id="ebP2CtxTa_${idx}" rows="2" oninput="AppState.ebCmsDraftExam.part2[${idx}].context = this.value"
                     class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" placeholder="Đoạn ngữ liệu / Bảng số liệu...">${escapeHTML(q.context)}</textarea>
                   ${renderCmsImageField("exam_bank", "part2", idx, q.image, q.imageCaption, "Hình ảnh ngữ liệu / Đồ thị")}
                   ${(q.statements || []).map((st, si) => {
