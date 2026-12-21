@@ -6875,6 +6875,58 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       showToast("Đã tải tệp mẫu (.txt)! Giáo viên có thể dán vào Word và lưu thành .docx hoặc .pdf.", "success");
     }
 
+    function stripBioImgTokens(str) {
+      return String(str || "").replace(/\[\[BIO_IMG:\d+\]\]/g, "").replace(/[ \t]{2,}/g, " ").trim();
+    }
+
+    function extractFirstBioImg(str, imageMap = {}) {
+      const m = String(str || "").match(/\[\[BIO_IMG:(\d+)\]\]/);
+      return (m && imageMap && imageMap[m[1]]) ? imageMap[m[1]] : "";
+    }
+
+    function compressDataUrlImage(dataUrl) {
+      return new Promise((resolve) => {
+        if (!dataUrl || typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) {
+          return resolve("");
+        }
+        // Giữ nguyên các hình sơ đồ / công thức đã gọn nhẹ (<= 120 KB) để giữ độ sắc nét tối đa
+        if (estimateDataUrlKb(dataUrl) <= 120) {
+          return resolve(dataUrl);
+        }
+        const img = new Image();
+        img.onerror = () => resolve(dataUrl);
+        img.onload = () => {
+          try {
+            const encode = (maxW, maxH, quality) => {
+              let w = img.naturalWidth || img.width || 1;
+              let h = img.naturalHeight || img.height || 1;
+              const scale = Math.min(1, maxW / w, maxH / h);
+              w = Math.max(1, Math.round(w * scale));
+              h = Math.max(1, Math.round(h * scale));
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              let out = canvas.toDataURL("image/webp", quality);
+              if (!out || !out.startsWith("data:image/webp")) {
+                out = canvas.toDataURL("image/jpeg", Math.min(0.9, quality + 0.02));
+              }
+              return out;
+            };
+            let out = encode(960, 720, 0.84);
+            if (estimateDataUrlKb(out) > 420) out = encode(800, 620, 0.72);
+            resolve(out || dataUrl);
+          } catch {
+            resolve(dataUrl);
+          }
+        };
+        img.src = dataUrl;
+      });
+    }
+
     async function extractTextFromDocx(arrayBuffer) {
       if (typeof mammoth === "undefined") {
         throw new Error("Không tải được thư viện mammoth.browser.min.js. Vui lòng kiểm tra kết nối mạng.");
@@ -6883,7 +6935,85 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         mammoth.extractRawText({ arrayBuffer }),
         mammoth.convertToHtml({ arrayBuffer }).catch(() => ({ value: "" }))
       ]);
-      return { text: rawRes.value || "", html: htmlRes.value || "" };
+      const rawText = rawRes.value || "";
+      const html = htmlRes.value || "";
+      const images = {};
+      let imageCount = 0;
+
+      if (html && html.includes("<img")) {
+        try {
+          const doc = new DOMParser().parseFromString(html, "text/html");
+          const richLines = [];
+          const walkNode = async (node) => {
+            if (!node) return;
+            if (node.nodeType === 1) {
+              const tag = node.tagName.toUpperCase();
+              if (tag === "TABLE") {
+                const rows = Array.from(node.querySelectorAll("tr"));
+                for (const tr of rows) {
+                  const cells = Array.from(tr.querySelectorAll("th, td")).map(c => (c.textContent || "").trim()).filter(Boolean);
+                  if (cells.length) richLines.push(cells.join(" | "));
+                  for (const imgEl of Array.from(tr.querySelectorAll("img"))) {
+                    const src = imgEl.getAttribute("src") || "";
+                    if (src.startsWith("data:image/")) {
+                      const opt = await compressDataUrlImage(src);
+                      if (opt) {
+                        const idx = imageCount++;
+                        images[String(idx)] = opt;
+                        richLines.push(`[[BIO_IMG:${idx}]]`);
+                      }
+                    }
+                  }
+                }
+                return;
+              }
+              if (/^(P|LI|H[1-6]|DIV|BLOCKQUOTE)$/.test(tag)) {
+                const hasChildBlock = Array.from(node.children).some(ch => /^(P|LI|H[1-6]|DIV|TABLE|UL|OL|BLOCKQUOTE)$/.test(ch.tagName.toUpperCase()));
+                if (hasChildBlock) {
+                  for (const child of Array.from(node.childNodes)) await walkNode(child);
+                  return;
+                }
+                const txt = (node.textContent || "").replace(/\u00A0/g, " ").trim();
+                if (txt) richLines.push(txt);
+                for (const imgEl of Array.from(node.querySelectorAll("img"))) {
+                  const src = imgEl.getAttribute("src") || "";
+                  if (src.startsWith("data:image/")) {
+                    const opt = await compressDataUrlImage(src);
+                    if (opt) {
+                      const idx = imageCount++;
+                      images[String(idx)] = opt;
+                      richLines.push(`[[BIO_IMG:${idx}]]`);
+                    }
+                  }
+                }
+                return;
+              }
+              if (tag === "IMG") {
+                const src = node.getAttribute("src") || "";
+                if (src.startsWith("data:image/")) {
+                  const opt = await compressDataUrlImage(src);
+                  if (opt) {
+                    const idx = imageCount++;
+                    images[String(idx)] = opt;
+                    richLines.push(`[[BIO_IMG:${idx}]]`);
+                  }
+                }
+                return;
+              }
+              for (const child of Array.from(node.childNodes)) await walkNode(child);
+            }
+          };
+          for (const child of Array.from(doc.body.childNodes)) {
+            await walkNode(child);
+          }
+          if (imageCount > 0 && richLines.length > 0) {
+            return { text: richLines.join("\n"), html, images, imageCount };
+          }
+        } catch (err) {
+          console.warn("DOCX HTML image extraction fallback:", err);
+        }
+      }
+      return { text: rawText, html, images, imageCount };
     }
 
     async function extractTextFromPdf(arrayBuffer) {
@@ -6999,7 +7129,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       return map;
     }
 
-    function parseMCQBlock(rawBlock, idPrefix, boldHints = []) {
+    function parseMCQBlock(rawBlock, idPrefix, boldHints = [], imageMap = {}) {
       const cleanedText = String(rawBlock || "").replace(/\r\n/g, "\n").trim();
       if (!cleanedText) return [];
 
@@ -7016,6 +7146,10 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       bodyText.split("\n").forEach(rawLine => {
         const trimmed = rawLine.trim();
         if (!trimmed) return;
+        if (/^\[\[BIO_IMG:\d+\]\]$/.test(trimmed)) {
+          expandedLines.push(trimmed);
+          return;
+        }
         splitInlineABCD(trimmed).forEach(p => expandedLines.push(p));
       });
 
@@ -7024,7 +7158,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       let qIndex = 0;
 
       const flushCurrent = () => {
-        if (!current || !current.question.trim()) return;
+        if (!current || !stripBioImgTokens(current.question)) return;
         // Pad 4 options
         while (current.options.length < 4) current.options.push("");
         if (current.answer === null) {
@@ -7035,18 +7169,28 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
             current.answer = hint ? ["A", "B", "C", "D"].indexOf(hint.boldLetter) : 0;
           }
         }
-        questions.push({
+        const item = {
           id: `${idPrefix}_${Date.now()}_${questions.length + 1}`,
           level: current.level || "Biết",
           competency: current.competency || "NT",
-          question: current.question.trim(),
-          options: current.options.slice(0, 4).map(o => o.trim()),
+          question: stripBioImgTokens(current.question),
+          options: current.options.slice(0, 4).map(o => stripBioImgTokens(o)),
           answer: (current.answer >= 0 && current.answer <= 3) ? current.answer : 0,
-          explanation: current.explanation.trim()
-        });
+          explanation: stripBioImgTokens(current.explanation)
+        };
+        if (current.image) item.image = current.image;
+        questions.push(item);
       };
 
       expandedLines.forEach(line => {
+        const imgTok = line.match(/^\[\[BIO_IMG:(\d+)\]\]$/);
+        if (imgTok) {
+          if (current && imageMap && imageMap[imgTok[1]] && !current.image) {
+            current.image = imageMap[imgTok[1]];
+          }
+          return;
+        }
+
         const qMatch = line.match(/^(?:Câu|Cau)\s*(\d+)\s*[:.)]\s*(.*)$/i) ||
                        (!current && line.match(/^(\d+)\s*[.)]\s+(.+)$/));
         if (qMatch) {
@@ -7062,7 +7206,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
             if (metaMatch[2]) competency = metaMatch[2].toUpperCase();
             qText = qText.slice(metaMatch[0].length).trim();
           }
-          current = { qNum: Number(qMatch[1]) || qIndex, question: qText, options: ["", "", "", ""], answer: null, explanation: "", level, competency, lastOptIdx: -1 };
+          current = { qNum: Number(qMatch[1]) || qIndex, question: qText, options: ["", "", "", ""], answer: null, explanation: "", level, competency, lastOptIdx: -1, image: "" };
           return;
         }
 
@@ -7112,7 +7256,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       return questions;
     }
 
-    function parsePart2TrueFalseBlock(rawBlock) {
+    function parsePart2TrueFalseBlock(rawBlock, imageMap = {}) {
       const lines = String(rawBlock || "").replace(/\r\n/g, "\n").split("\n").map(l => l.trim()).filter(Boolean);
       const questions = [];
       let current = null;
@@ -7126,27 +7270,37 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
           return {
             level: s?.level || defaults[i],
             competency: s?.competency || comps[i],
-            text: s?.text || `Ý ${["a", "b", "c", "d"][i]}) ...`,
+            text: stripBioImgTokens(s?.text || "") || `Ý ${["a", "b", "c", "d"][i]}) ...`,
             answer: typeof s?.answer === "boolean" ? s.answer : (i % 2 === 0),
-            explanation: s?.explanation || ""
+            explanation: stripBioImgTokens(s?.explanation || "")
           };
         });
-        questions.push({
+        const item = {
           id: `e2_${Date.now()}_${questions.length + 1}`,
-          context: current.context.trim() || "Ngữ liệu câu hỏi Đúng/Sai:",
+          context: stripBioImgTokens(current.context) || "Ngữ liệu câu hỏi Đúng/Sai:",
           statements: stmts
-        });
+        };
+        if (current.image) item.image = current.image;
+        questions.push(item);
       };
 
       lines.forEach(line => {
+        const imgTok = line.match(/^\[\[BIO_IMG:(\d+)\]\]$/);
+        if (imgTok) {
+          if (current && imageMap && imageMap[imgTok[1]] && !current.image) {
+            current.image = imageMap[imgTok[1]];
+          }
+          return;
+        }
+
         const qMatch = line.match(/^(?:Câu|Cau)\s*\d+\s*[:.)]\s*(.*)$/i);
         if (qMatch) {
           flush();
-          current = { context: qMatch[1].trim(), statements: [null, null, null, null], lastStmtIdx: -1 };
+          current = { context: qMatch[1].trim(), statements: [null, null, null, null], lastStmtIdx: -1, image: "" };
           return;
         }
         if (!current) {
-          current = { context: line, statements: [null, null, null, null], lastStmtIdx: -1 };
+          current = { context: line, statements: [null, null, null, null], lastStmtIdx: -1, image: "" };
           return;
         }
 
@@ -7211,29 +7365,39 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       return questions;
     }
 
-    function parsePart3ShortAnswerBlock(rawBlock) {
+    function parsePart3ShortAnswerBlock(rawBlock, imageMap = {}) {
       const lines = String(rawBlock || "").replace(/\r\n/g, "\n").split("\n").map(l => l.trim()).filter(Boolean);
       const questions = [];
       let current = null;
 
       const flush = () => {
-        if (!current || !current.question.trim()) return;
-        questions.push({
+        if (!current || !stripBioImgTokens(current.question)) return;
+        const item = {
           id: `e3_${Date.now()}_${questions.length + 1}`,
           level: current.level || "Vận dụng",
           competency: current.competency || "VD",
-          question: current.question.trim(),
+          question: stripBioImgTokens(current.question),
           answer: String(current.answer || "").trim(),
           unit: String(current.unit || "").trim(),
-          explanation: String(current.explanation || "").trim()
-        });
+          explanation: stripBioImgTokens(current.explanation || "")
+        };
+        if (current.image) item.image = current.image;
+        questions.push(item);
       };
 
       lines.forEach(line => {
+        const imgTok = line.match(/^\[\[BIO_IMG:(\d+)\]\]$/);
+        if (imgTok) {
+          if (current && imageMap && imageMap[imgTok[1]] && !current.image) {
+            current.image = imageMap[imgTok[1]];
+          }
+          return;
+        }
+
         const qMatch = line.match(/^(?:Câu|Cau)\s*\d+\s*[:.)]\s*(.*)$/i);
         if (qMatch) {
           flush();
-          current = { question: qMatch[1].trim(), answer: "", unit: "", explanation: "", level: "Vận dụng", competency: "VD" };
+          current = { question: qMatch[1].trim(), answer: "", unit: "", explanation: "", level: "Vận dụng", competency: "VD", image: "" };
           return;
         }
         if (!current) return;
@@ -7270,7 +7434,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       return questions;
     }
 
-    function parseTheoryAndFlashcards(theoryRaw, flashcardRaw) {
+    function parseTheoryAndFlashcards(theoryRaw, flashcardRaw, imageMap = {}) {
       const theory = [];
       const flashcards = [];
 
@@ -7311,17 +7475,28 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
               `\n</div>`;
           }
           const meta = inferTheoryType(currentBlock.heading);
-          theory.push({ heading: currentBlock.heading, type: meta.type, label: meta.label, html });
+          const blockObj = { heading: currentBlock.heading, type: meta.type, label: meta.label, html };
+          if (currentBlock.image) blockObj.image = currentBlock.image;
+          theory.push(blockObj);
         };
 
         lines.forEach(line => {
+          const imgTok = line.match(/^\[\[BIO_IMG:(\d+)\]\]$/);
+          if (imgTok) {
+            if (!currentBlock) currentBlock = { heading: "I. Kiến thức trọng tâm", lines: [], image: "" };
+            if (imageMap && imageMap[imgTok[1]] && !currentBlock.image) {
+              currentBlock.image = imageMap[imgTok[1]];
+            }
+            return;
+          }
           const isHeading = /^(?:[IVX]+\.\s+|\d+\.\s+[A-ZÀ-Ỹ]|#{1,3}\s+)/.test(line);
           if (isHeading) {
             flushBlock();
-            currentBlock = { heading: line.replace(/^#{1,3}\s+/, "").trim(), lines: [] };
+            currentBlock = { heading: stripBioImgTokens(line.replace(/^#{1,3}\s+/, "")), lines: [], image: "" };
           } else {
-            if (!currentBlock) currentBlock = { heading: "I. Kiến thức trọng tâm", lines: [] };
-            currentBlock.lines.push(line);
+            if (!currentBlock) currentBlock = { heading: "I. Kiến thức trọng tâm", lines: [], image: "" };
+            const cleanLine = stripBioImgTokens(line);
+            if (cleanLine) currentBlock.lines.push(cleanLine);
           }
         });
         flushBlock();
@@ -7331,21 +7506,28 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         const fcLines = fcText.split("\n").map(l => l.trim()).filter(Boolean);
         let pendingFront = null;
         fcLines.forEach(line => {
+          const imgTok = line.match(/^\[\[BIO_IMG:(\d+)\]\]$/);
+          if (imgTok) {
+            if (flashcards.length && imageMap && imageMap[imgTok[1]] && !flashcards[flashcards.length - 1].image) {
+              flashcards[flashcards.length - 1].image = imageMap[imgTok[1]];
+            }
+            return;
+          }
           // Dạng: "Mặt trước: ... | Mặt sau: ..." hoặc "Q: ... :: A: ..."
           const pipeMatch = line.match(/^(?:Mặt trước|Câu hỏi|Hỏi|Q|Thẻ\s*\d*)\s*[:\-]?\s*(.+?)\s*(?:\||::|=>|->)\s*(?:Mặt sau|Đáp án|Đáp|Trả lời|A)?\s*[:\-]?\s*(.+)$/i);
           if (pipeMatch) {
-            flashcards.push({ front: pipeMatch[1].trim(), back: pipeMatch[2].trim() });
+            flashcards.push({ front: stripBioImgTokens(pipeMatch[1]), back: stripBioImgTokens(pipeMatch[2]) });
             pendingFront = null;
             return;
           }
           const fMatch = line.match(/^(?:Mặt trước|Câu hỏi|Hỏi|Q)\s*[:\-]\s*(.+)$/i);
           if (fMatch) {
-            pendingFront = fMatch[1].trim();
+            pendingFront = stripBioImgTokens(fMatch[1]);
             return;
           }
           const bMatch = line.match(/^(?:Mặt sau|Đáp án|Đáp|Trả lời|A)\s*[:\-]\s*(.+)$/i);
           if (bMatch && pendingFront) {
-            flashcards.push({ front: pendingFront, back: bMatch[1].trim() });
+            flashcards.push({ front: pendingFront, back: stripBioImgTokens(bMatch[1]) });
             pendingFront = null;
           }
         });
@@ -7361,7 +7543,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       return { theory, flashcards };
     }
 
-    function parseLessonFromImportedText(rawText, fileName, htmlHint = "") {
+    function parseLessonFromImportedText(rawText, fileName, htmlHint = "", imageMap = {}) {
       const normalized = String(rawText || "").replace(/\r\n/g, "\n").replace(/\u00A0/g, " ");
       const sections = {
         khoi: "",
@@ -7410,22 +7592,23 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         }
       }
 
-      const gradeMatch = (sections.khoi || "").match(/(10|11|12)/);
+      const gradeMatch = stripBioImgTokens(sections.khoi).match(/(10|11|12)/);
       const grade = gradeMatch ? gradeMatch[1] : (AppState.cmsGrade || "12");
-      const chapter = (sections.chuong || "").split("\n").map(s => s.trim()).filter(Boolean)[0] || `Chương mới — Sinh học ${grade}`;
+      const chapter = stripBioImgTokens(sections.chuong).split("\n").map(s => s.trim()).filter(Boolean)[0] || `Chương mới — Sinh học ${grade}`;
       const baseFileName = String(fileName || "Bài học mới").replace(/\.(docx|pdf)$/i, "");
-      const title = (sections.tenbai || "").split("\n").map(s => s.trim()).filter(Boolean)[0] || baseFileName;
-      const subtitle = (sections.mota || "").split("\n").map(s => s.trim()).filter(Boolean)[0] ||
+      const title = stripBioImgTokens(sections.tenbai).split("\n").map(s => s.trim()).filter(Boolean)[0] || baseFileName;
+      const subtitle = stripBioImgTokens(sections.mota).split("\n").map(s => s.trim()).filter(Boolean)[0] ||
         `Bài học nhập tự động từ tệp ${fileName} — Kiểm tra và xuất bản trên Live CMS.`;
 
       const boldHints = detectBoldedOptionHintsFromHtml(htmlHint);
-      const { theory, flashcards } = parseTheoryAndFlashcards(sections.lythuyet, sections.flashcard);
-      const practice = parseMCQBlock(sections.vandung, "p2", boldHints);
+      const { theory, flashcards } = parseTheoryAndFlashcards(sections.lythuyet, sections.flashcard, imageMap);
+      const practice = parseMCQBlock(sections.vandung, "p2", boldHints, imageMap);
 
       // Phân tách [ĐỀ ÔN TẬP] thành Phần I / Phần II / Phần III
       let part1 = [];
       let part2 = [];
       let part3 = [];
+      let examIntroImg = extractFirstBioImg(sections.mota, imageMap);
       const examText = (sections.deontap || "").trim();
 
       if (examText) {
@@ -7439,27 +7622,41 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         }
 
         if (pMatches.length > 0) {
+          const preamble = examText.slice(0, pMatches[0].start);
+          if (!examIntroImg) examIntroImg = extractFirstBioImg(preamble, imageMap);
           for (let i = 0; i < pMatches.length; i++) {
             const end = i + 1 < pMatches.length ? pMatches[i + 1].start : examText.length;
             const seg = examText.slice(pMatches[i].contentStart, end).trim();
-            if (pMatches[i].pKey === "p1") part1.push(...parseMCQBlock(seg, "e1", boldHints));
-            else if (pMatches[i].pKey === "p2") part2.push(...parsePart2TrueFalseBlock(seg));
-            else part3.push(...parsePart3ShortAnswerBlock(seg));
+            if (pMatches[i].pKey === "p1") part1.push(...parseMCQBlock(seg, "e1", boldHints, imageMap));
+            else if (pMatches[i].pKey === "p2") part2.push(...parsePart2TrueFalseBlock(seg, imageMap));
+            else part3.push(...parsePart3ShortAnswerBlock(seg, imageMap));
           }
         } else {
           // Tự động phân loại từng câu hỏi khi giáo viên không ghi tiêu đề PHẦN I / II / III
           const qBlocks = examText.split(/(?=(?:^|\n)\s*(?:Câu|Cau)\s*\d+\s*[:.)])/i).map(s => s.trim()).filter(Boolean);
           qBlocks.forEach(qb => {
             if (/(?:^|\n|\s)\*?\s*A\*?\s*[.)]\s+/.test(qb) && /(?:^|\n|\s)\*?\s*B\*?\s*[.)]\s+/.test(qb)) {
-              part1.push(...parseMCQBlock(qb, "e1", boldHints));
+              part1.push(...parseMCQBlock(qb, "e1", boldHints, imageMap));
             } else if (/(?:^|\n)\s*\*?\s*a\s*[.)]\s+/i.test(qb) && /(?:^|\n)\s*\*?\s*b\s*[.)]\s+/i.test(qb)) {
-              part2.push(...parsePart2TrueFalseBlock(qb));
+              part2.push(...parsePart2TrueFalseBlock(qb, imageMap));
             } else if (/^(?:Câu|Cau)\s*\d+\s*[:.)]/i.test(qb)) {
-              part3.push(...parsePart3ShortAnswerBlock(qb));
+              part3.push(...parsePart3ShortAnswerBlock(qb, imageMap));
+            } else if (!examIntroImg) {
+              examIntroImg = extractFirstBioImg(qb, imageMap);
             }
           });
         }
       }
+
+      const examObj = {
+        title: `Đề ôn tập — ${title}`,
+        standard: "QD764",
+        durationMinutes: 50,
+        part1,
+        part2,
+        part3
+      };
+      if (examIntroImg) examObj.image = examIntroImg;
 
       return {
         id: "lesson_" + Date.now(),
@@ -7470,14 +7667,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         theory,
         flashcards,
         practice,
-        exam: {
-          title: `Đề ôn tập — ${title}`,
-          standard: "QD764",
-          durationMinutes: 50,
-          part1,
-          part2,
-          part3
-        }
+        exam: examObj
       };
     }
 
@@ -7491,7 +7681,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         return;
       }
 
-      showToast(`Đang đọc và tách nội dung từ tệp ${file.name}...`, "info");
+      showToast(`Đang đọc và tách nội dung (kèm hình ảnh) từ tệp ${file.name}...`, "info");
       try {
         const arrayBuffer = await file.arrayBuffer();
         const extracted = ext === "docx"
@@ -7502,8 +7692,16 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
           throw new Error("Không trích xuất được nội dung văn bản (tệp có thể là ảnh scan hoặc trống).");
         }
 
-        const parsedLesson = parseLessonFromImportedText(extracted.text, file.name, extracted.html);
+        const parsedLesson = parseLessonFromImportedText(extracted.text, file.name, extracted.html, extracted.images || {});
         const examCount = parsedLesson.exam.part1.length + parsedLesson.exam.part2.length + parsedLesson.exam.part3.length;
+        const attachedImgCount =
+          (parsedLesson.theory || []).filter(t => t.image).length +
+          (parsedLesson.flashcards || []).filter(f => f.image).length +
+          (parsedLesson.practice || []).filter(q => q.image).length +
+          (parsedLesson.exam.image ? 1 : 0) +
+          (parsedLesson.exam.part1 || []).filter(q => q.image).length +
+          (parsedLesson.exam.part2 || []).filter(q => q.image).length +
+          (parsedLesson.exam.part3 || []).filter(q => q.image).length;
 
         AppState.cmsGrade = String(parsedLesson.grade);
         AppState.cmsChapter = parsedLesson.chapter;
@@ -7511,7 +7709,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         AppState.cmsDraftLesson = parsedLesson;
         AppState.cmsImportNotice = {
           fileName: file.name,
-          summary: `Khối ${parsedLesson.grade} • ${parsedLesson.chapter} • ${parsedLesson.theory.length} mục Lý thuyết • ${parsedLesson.flashcards.length} Flashcard • ${parsedLesson.practice.length} câu Vận dụng • ${examCount} câu Đề ôn tập (P.I: ${parsedLesson.exam.part1.length}, P.II: ${parsedLesson.exam.part2.length}, P.III: ${parsedLesson.exam.part3.length}).`
+          summary: `Khối ${parsedLesson.grade} • ${parsedLesson.chapter} • ${parsedLesson.theory.length} mục Lý thuyết • ${parsedLesson.flashcards.length} Flashcard • ${parsedLesson.practice.length} câu Vận dụng • ${examCount} câu Đề ôn tập (P.I: ${parsedLesson.exam.part1.length}, P.II: ${parsedLesson.exam.part2.length}, P.III: ${parsedLesson.exam.part3.length})${attachedImgCount ? ` • ${attachedImgCount} hình ảnh đính kèm` : ""}.`
         };
 
         // Tự chuyển sang tab có nội dung phong phú nhất để giáo viên xem ngay
@@ -7968,7 +8166,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       );
     }
 
-    function parseBankExamFromImportedText(rawText, fileName, htmlHint = "") {
+    function parseBankExamFromImportedText(rawText, fileName, htmlHint = "", imageMap = {}) {
       const normalized = String(rawText || "").replace(/\r\n/g, "\n").replace(/\u00A0/g, " ");
       const sections = { khoi: "", kythi: "", tende: "", thoigian: "", mota: "", de: "" };
 
@@ -7998,10 +8196,10 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       // Nếu file không dùng thẻ [ĐỀ THI], toàn bộ văn bản chứa PHẦN I/II/III hoặc Câu 1 sẽ được phân tích trực tiếp
       const examText = (sections.de || normalized).trim();
 
-      const gradeMatch = (sections.khoi || normalized.slice(0, 260)).match(/(?:Khối|Sinh\s*học|Lớp)?\s*(10|11|12)\b/i);
+      const gradeMatch = stripBioImgTokens(sections.khoi || normalized.slice(0, 260)).match(/(?:Khối|Sinh\s*học|Lớp)?\s*(10|11|12)\b/i);
       const grade = gradeMatch ? gradeMatch[1] : (AppState.ebCmsGrade || "12");
 
-      const rawCat = stripVietnameseDiacritics((sections.kythi || normalized.slice(0, 320))).toLowerCase();
+      const rawCat = stripVietnameseDiacritics(stripBioImgTokens(sections.kythi || normalized.slice(0, 320))).toLowerCase();
       let category = (AppState.ebCmsCategory && AppState.ebCmsCategory !== "ALL") ? AppState.ebCmsCategory : "Giữa học kỳ I";
       if (rawCat.includes("tot nghiep") || rawCat.includes("thpt")) category = "Ôn thi Tốt nghiệp THPT";
       else if (rawCat.includes("thuong xuyen") || rawCat.includes("15 phut")) category = "Kiểm tra Thường xuyên";
@@ -8010,14 +8208,15 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       else if (rawCat.includes("cuoi") && (rawCat.includes("hk1") || rawCat.includes("ki i") || rawCat.includes("ky i") || rawCat.includes("ky 1") || rawCat.includes("ki 1"))) category = "Cuối học kỳ I";
       else if (rawCat.includes("giua") && (rawCat.includes("hk1") || rawCat.includes("ki i") || rawCat.includes("ky i") || rawCat.includes("ky 1") || rawCat.includes("ki 1"))) category = "Giữa học kỳ I";
 
-      const durMatch = (sections.thoigian || normalized.slice(0, 400)).match(/(\d{2,3})\s*(?:phút|phut|')/i) || (sections.thoigian || "").match(/(\d{1,3})/);
+      const durMatch = stripBioImgTokens(sections.thoigian || normalized.slice(0, 400)).match(/(\d{2,3})\s*(?:phút|phut|')/i) || stripBioImgTokens(sections.thoigian).match(/(\d{1,3})/);
       const durationMinutes = durMatch ? Math.max(5, Math.min(180, Number(durMatch[1]))) : (category === "Ôn thi Tốt nghiệp THPT" ? 50 : 45);
 
       const baseFileName = String(fileName || "Đề thi mới").replace(/\.(docx|pdf)$/i, "");
-      const title = (sections.tende || "").split("\n").map(s => s.trim()).filter(Boolean)[0] || baseFileName;
-      const subtitle = (sections.mota || "").split("\n").map(s => s.trim()).filter(Boolean)[0] ||
+      const title = stripBioImgTokens(sections.tende).split("\n").map(s => s.trim()).filter(Boolean)[0] || baseFileName;
+      const subtitle = stripBioImgTokens(sections.mota).split("\n").map(s => s.trim()).filter(Boolean)[0] ||
         `Đề thi nhập tự động từ tệp ${fileName} — Kiểm tra và xuất bản lên Kho Đề Thi.`;
 
+      let examIntroImg = extractFirstBioImg(sections.mota, imageMap);
       const boldHints = detectBoldedOptionHintsFromHtml(htmlHint);
       const part1 = [];
       const part2 = [];
@@ -8033,27 +8232,31 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       }
 
       if (pMatches.length > 0) {
+        const preamble = examText.slice(0, pMatches[0].start);
+        if (!examIntroImg) examIntroImg = extractFirstBioImg(preamble, imageMap);
         for (let i = 0; i < pMatches.length; i++) {
           const end = i + 1 < pMatches.length ? pMatches[i + 1].start : examText.length;
           const seg = examText.slice(pMatches[i].contentStart, end).trim();
-          if (pMatches[i].pKey === "p1") part1.push(...parseMCQBlock(seg, "eb1", boldHints));
-          else if (pMatches[i].pKey === "p2") part2.push(...parsePart2TrueFalseBlock(seg));
-          else part3.push(...parsePart3ShortAnswerBlock(seg));
+          if (pMatches[i].pKey === "p1") part1.push(...parseMCQBlock(seg, "eb1", boldHints, imageMap));
+          else if (pMatches[i].pKey === "p2") part2.push(...parsePart2TrueFalseBlock(seg, imageMap));
+          else part3.push(...parsePart3ShortAnswerBlock(seg, imageMap));
         }
       } else {
         const qBlocks = examText.split(/(?=(?:^|\n)\s*(?:Câu|Cau)\s*\d+\s*[:.)])/i).map(s => s.trim()).filter(Boolean);
         qBlocks.forEach(qb => {
           if (/(?:^|\n|\s)\*?\s*A\*?\s*[.)]\s+/.test(qb) && /(?:^|\n|\s)\*?\s*B\*?\s*[.)]\s+/.test(qb)) {
-            part1.push(...parseMCQBlock(qb, "eb1", boldHints));
+            part1.push(...parseMCQBlock(qb, "eb1", boldHints, imageMap));
           } else if (/(?:^|\n)\s*\*?\s*a\s*[.)]\s+/i.test(qb) && /(?:^|\n)\s*\*?\s*b\s*[.)]\s+/i.test(qb)) {
-            part2.push(...parsePart2TrueFalseBlock(qb));
+            part2.push(...parsePart2TrueFalseBlock(qb, imageMap));
           } else if (/^(?:Câu|Cau)\s*\d+\s*[:.)]/i.test(qb)) {
-            part3.push(...parsePart3ShortAnswerBlock(qb));
+            part3.push(...parsePart3ShortAnswerBlock(qb, imageMap));
+          } else if (!examIntroImg) {
+            examIntroImg = extractFirstBioImg(qb, imageMap);
           }
         });
       }
 
-      return {
+      const examObj = {
         id: "eb_" + Date.now(),
         grade,
         category,
@@ -8065,6 +8268,8 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         part2,
         part3
       };
+      if (examIntroImg) examObj.image = examIntroImg;
+      return examObj;
     }
 
     async function handleBankExamWordPdfImport(event) {
@@ -8077,7 +8282,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         return;
       }
 
-      showToast(`Đang bóc tách đề thi từ tệp ${file.name}...`, "info");
+      showToast(`Đang bóc tách đề thi (kèm hình ảnh) từ tệp ${file.name}...`, "info");
       try {
         const arrayBuffer = await file.arrayBuffer();
         const extracted = ext === "docx"
@@ -8088,19 +8293,25 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
           throw new Error("Không trích xuất được văn bản từ tệp (tệp có thể là ảnh scan hoặc trống).");
         }
 
-        const parsedExam = parseBankExamFromImportedText(extracted.text, file.name, extracted.html);
+        const parsedExam = parseBankExamFromImportedText(extracted.text, file.name, extracted.html, extracted.images || {});
+        const attachedImgCount =
+          (parsedExam.image ? 1 : 0) +
+          (parsedExam.part1 || []).filter(q => q.image).length +
+          (parsedExam.part2 || []).filter(q => q.image).length +
+          (parsedExam.part3 || []).filter(q => q.image).length;
+
         AppState.ebCmsGrade = String(parsedExam.grade);
         AppState.ebCmsCategory = "ALL";
         AppState.ebCmsExamId = parsedExam.id;
         AppState.ebCmsDraftExam = parsedExam;
         AppState.ebCmsImportNotice = {
           fileName: file.name,
-          summary: `Khối ${parsedExam.grade} • ${parsedExam.category} • ${parsedExam.durationMinutes} phút • Phần I: ${parsedExam.part1.length} câu • Phần II: ${parsedExam.part2.length} câu • Phần III: ${parsedExam.part3.length} câu.`
+          summary: `Khối ${parsedExam.grade} • ${parsedExam.category} • ${parsedExam.durationMinutes} phút • Phần I: ${parsedExam.part1.length} câu • Phần II: ${parsedExam.part2.length} câu • Phần III: ${parsedExam.part3.length} câu${attachedImgCount ? ` • ${attachedImgCount} hình ảnh đính kèm` : ""}.`
         };
 
         renderEbCmsDropdowns();
         renderEbCmsEditor();
-        showToast(`Đã bóc tách tự động đề "${parsedExam.title}"! Kiểm tra rồi bấm "Lưu & Xuất bản Đề thi ngay".`, "success");
+        showToast(`Đã bóc tách tự động đề "${parsedExam.title}"${attachedImgCount ? ` kèm ${attachedImgCount} hình ảnh` : ""}! Kiểm tra rồi bấm "Lưu & Xuất bản Đề thi ngay".`, "success");
       } catch (err) {
         console.error("Bank exam Word/PDF import error:", err);
         showToast("Lỗi nhập đề thi Word/PDF: " + (err.message || err), "error");
