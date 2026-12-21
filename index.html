@@ -362,6 +362,66 @@
         padding: 0.55rem 0;
       }
     }
+
+    /* ===================== BIOLOGY IMAGES & LIGHTBOX ===================== */
+    .bio-figure {
+      margin: 0.85rem auto;
+      padding: 0.65rem;
+      background: #ffffff;
+      border: 1px solid #d1fae5;
+      border-radius: 0.875rem;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+    .bio-figure-img {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      max-height: 360px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 0.625rem;
+      cursor: zoom-in;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .bio-figure-img:hover {
+      transform: scale(1.01);
+      box-shadow: 0 4px 14px rgba(13, 122, 95, 0.16);
+    }
+    .bio-figure.bio-figure-compact {
+      margin: 0.5rem auto;
+      padding: 0.35rem;
+      max-width: 280px;
+    }
+    .bio-figure.bio-figure-compact .bio-figure-img {
+      max-height: 120px;
+    }
+    .bio-figure-caption {
+      margin-top: 0.45rem;
+      font-size: 12.5pt;
+      font-style: italic;
+      color: #475569;
+      line-height: 1.4;
+    }
+    .theory-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 0.75rem;
+      margin: 0.75rem auto;
+      display: block;
+    }
+    .cms-img-preview-thumb {
+      max-height: 112px;
+      max-width: 180px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 0.5rem;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      cursor: zoom-in;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
@@ -1247,6 +1307,21 @@
   </footer>
 
   <!-- ===================== MODALS ===================== -->
+  <!-- Image Zoom Lightbox Modal -->
+  <div id="imageLightboxModal" onclick="if (event.target === this) closeImageLightbox()"
+    class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="relative max-w-5xl w-full max-h-[92vh] flex flex-col items-center justify-center">
+      <button type="button" onclick="closeImageLightbox()" aria-label="Đóng ảnh phóng to"
+        class="self-end mb-2 px-3.5 py-1.5 rounded-xl bg-white/95 hover:bg-white text-slate-900 font-bold text-xs shadow-lg transition">
+        ✕ Đóng (Esc)
+      </button>
+      <div class="bg-white rounded-2xl p-2.5 sm:p-3.5 shadow-2xl max-h-[84vh] overflow-auto flex flex-col items-center">
+        <img id="imageLightboxImg" src="" alt="Hình ảnh phóng to" class="max-w-full max-h-[74vh] w-auto h-auto object-contain rounded-xl" />
+        <p id="imageLightboxCaption" class="hidden mt-2.5 text-center text-sm italic text-slate-700 px-3"></p>
+      </div>
+    </div>
+  </div>
+
   <!-- Exam Bank Confirm Submit Modal -->
   <div id="ebConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 p-6">
@@ -2930,6 +3005,287 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         .replace(/'/g, "&#039;");
     }
 
+    /* ---------- HỖ TRỢ CẬP NHẬT & HIỂN THỊ HÌNH ẢNH TRONG NHẬP LIỆU ---------- */
+    function sanitizeImageSrc(src) {
+      if (!src || typeof src !== "string") return "";
+      const s = src.trim();
+      if (!s) return "";
+      if (/^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);base64,/i.test(s)) return s;
+      if (/^(https?:\/\/|\.\/|\/)/i.test(s)) return s;
+      return "";
+    }
+
+    function openImageLightboxFromEl(imgEl) {
+      if (!imgEl || !imgEl.src) return;
+      const modal = document.getElementById("imageLightboxModal");
+      const lbImg = document.getElementById("imageLightboxImg");
+      const lbCap = document.getElementById("imageLightboxCaption");
+      if (!modal || !lbImg) return;
+      lbImg.src = imgEl.src;
+      const cap = (imgEl.dataset && imgEl.dataset.caption) ? imgEl.dataset.caption.trim() : "";
+      if (lbCap) {
+        if (cap) {
+          lbCap.textContent = cap;
+          lbCap.classList.remove("hidden");
+        } else {
+          lbCap.textContent = "";
+          lbCap.classList.add("hidden");
+        }
+      }
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeImageLightbox() {
+      const modal = document.getElementById("imageLightboxModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderBioFigureHtml(src, caption = "", compact = false) {
+      const safeSrc = sanitizeImageSrc(src);
+      if (!safeSrc) return "";
+      const capText = (caption || "").trim();
+      return `
+        <figure class="bio-figure ${compact ? "bio-figure-compact" : ""}">
+          <img src="${escapeHTML(safeSrc)}"
+            alt="${escapeHTML(capText || "Hình ảnh minh họa Sinh học")}"
+            data-caption="${escapeHTML(capText)}"
+            onclick="event.stopPropagation(); openImageLightboxFromEl(this)"
+            title="Bấm vào ảnh để phóng to"
+            class="bio-figure-img" loading="lazy" />
+          ${capText ? `<figcaption class="bio-figure-caption">${escapeHTML(capText)}</figcaption>` : ""}
+        </figure>`;
+    }
+
+    function estimateDataUrlKb(dataUrl) {
+      if (!dataUrl || !dataUrl.startsWith("data:")) return 0;
+      const commaIdx = dataUrl.indexOf(",");
+      if (commaIdx < 0) return 0;
+      const b64Len = dataUrl.length - commaIdx - 1;
+      return Math.max(1, Math.round((b64Len * 3) / 4 / 1024));
+    }
+
+    function compressImageFileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return reject(new Error("Không có tệp hình ảnh được chọn."));
+        const isImgType = (file.type && file.type.startsWith("image/")) || /\.(png|jpe?g|webp|gif|bmp|svg)$/i.test(file.name || "");
+        if (!isImgType) return reject(new Error("Vui lòng chọn tệp ảnh hợp lệ (.png, .jpg, .webp, .gif)."));
+        if (file.size > 15 * 1024 * 1024) return reject(new Error("Ảnh quá lớn (> 15 MB). Vui lòng chọn ảnh nhẹ hơn."));
+
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Không thể đọc tệp hình ảnh."));
+        reader.onload = () => {
+          const rawDataUrl = reader.result;
+          // Giữ nguyên GIF động nhỏ (<= 350 KB) hoặc SVG
+          if ((file.type === "image/gif" || file.type === "image/svg+xml") && file.size <= 350 * 1024) {
+            return resolve(rawDataUrl);
+          }
+
+          const img = new Image();
+          img.onerror = () => reject(new Error("Tệp ảnh bị lỗi hoặc không được trình duyệt hỗ trợ."));
+          img.onload = () => {
+            const encodeCanvas = (maxW, maxH, quality) => {
+              let w = img.naturalWidth || img.width || 1;
+              let h = img.naturalHeight || img.height || 1;
+              const scale = Math.min(1, maxW / w, maxH / h);
+              w = Math.max(1, Math.round(w * scale));
+              h = Math.max(1, Math.round(h * scale));
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              let out = canvas.toDataURL("image/webp", quality);
+              if (!out || !out.startsWith("data:image/webp")) {
+                out = canvas.toDataURL("image/jpeg", Math.min(0.9, quality + 0.02));
+              }
+              return out;
+            };
+
+            let dataUrl = encodeCanvas(960, 720, 0.84);
+            if (estimateDataUrlKb(dataUrl) > 420) {
+              dataUrl = encodeCanvas(800, 620, 0.72);
+            }
+            resolve(dataUrl);
+          };
+          img.src = rawDataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function getCmsImageTargetObject(scope, collection, idx) {
+      const root = scope === "exam_bank" ? AppState.ebCmsDraftExam : AppState.cmsDraftLesson;
+      if (!root) return null;
+      if (collection === "root") return root;
+      let arr = null;
+      if (collection.startsWith("exam.")) {
+        arr = root.exam?.[collection.slice(5)];
+      } else {
+        arr = root[collection];
+      }
+      return Array.isArray(arr) ? (arr[idx] || null) : null;
+    }
+
+    function rerenderCmsForScope(scope) {
+      const containerId = scope === "exam_bank" ? "ebCmsEditorContainer" : "cmsEditorContainer";
+      const container = document.getElementById(containerId);
+      const scrollTops = container
+        ? Array.from(container.querySelectorAll(".overflow-y-auto")).map(el => el.scrollTop)
+        : [];
+      const winY = window.scrollY;
+
+      if (scope === "exam_bank") renderEbCmsEditor();
+      else renderCmsEditor();
+
+      const updatedContainer = document.getElementById(containerId);
+      if (updatedContainer && scrollTops.length) {
+        Array.from(updatedContainer.querySelectorAll(".overflow-y-auto")).forEach((el, i) => {
+          if (scrollTops[i] !== undefined) el.scrollTop = scrollTops[i];
+        });
+      }
+      window.scrollTo({ top: winY, behavior: "instant" });
+    }
+
+    async function handleCmsImageFileUpload(event, scope, collection, idx) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const target = getCmsImageTargetObject(scope, collection, idx);
+      if (!target) {
+        event.target.value = "";
+        return;
+      }
+      try {
+        const dataUrl = await compressImageFileToDataUrl(file);
+        target.image = dataUrl;
+        const kb = estimateDataUrlKb(dataUrl);
+        rerenderCmsForScope(scope);
+        showToast(`Đã cập nhật hình ảnh (${kb} KB). Bấm "Lưu & Xuất bản" để đồng bộ lên Firebase!`, "success");
+      } catch (err) {
+        showToast("Lỗi tải hình ảnh: " + (err.message || err), "error");
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    async function handleCmsImagePaste(event, scope, collection, idx) {
+      const items = event.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type && item.type.startsWith("image/")) {
+          event.preventDefault();
+          const file = item.getAsFile();
+          if (!file) return;
+          const target = getCmsImageTargetObject(scope, collection, idx);
+          if (!target) return;
+          try {
+            const dataUrl = await compressImageFileToDataUrl(file);
+            target.image = dataUrl;
+            const kb = estimateDataUrlKb(dataUrl);
+            rerenderCmsForScope(scope);
+            showToast(`Đã dán hình ảnh từ bộ nhớ tạm (${kb} KB)!`, "success");
+          } catch (err) {
+            showToast("Lỗi dán hình ảnh: " + (err.message || err), "error");
+          }
+          return;
+        }
+      }
+    }
+
+    function handleCmsImageUrlChange(scope, collection, idx, rawVal) {
+      const target = getCmsImageTargetObject(scope, collection, idx);
+      if (!target) return;
+      const trimmed = (rawVal || "").trim();
+      if (!trimmed) {
+        // Nếu đang là ảnh tải lên (data:image), giữ nguyên khi ô link trống; chỉ xóa khi đang là link URL
+        if (target.image && !target.image.startsWith("data:")) {
+          target.image = "";
+          rerenderCmsForScope(scope);
+        }
+        return;
+      }
+      const safe = sanitizeImageSrc(trimmed);
+      if (!safe) {
+        showToast("Đường dẫn ảnh cần bắt đầu bằng https://, http:// hoặc ./", "warning");
+        return;
+      }
+      target.image = safe;
+      rerenderCmsForScope(scope);
+      showToast("Đã cập nhật đường dẫn hình ảnh!", "success");
+    }
+
+    function handleCmsImageCaptionInput(scope, collection, idx, val, inputEl) {
+      const target = getCmsImageTargetObject(scope, collection, idx);
+      if (!target) return;
+      target.imageCaption = val;
+      if (inputEl) {
+        const thumb = inputEl.closest(".cms-img-preview-row")?.querySelector(".cms-img-preview-thumb");
+        if (thumb) thumb.dataset.caption = val;
+      }
+    }
+
+    function clearCmsImage(scope, collection, idx) {
+      const target = getCmsImageTargetObject(scope, collection, idx);
+      if (!target) return;
+      target.image = "";
+      target.imageCaption = "";
+      rerenderCmsForScope(scope);
+      showToast("Đã xóa hình ảnh minh họa.", "info");
+    }
+
+    function renderCmsImageField(scope, collection, idx, currentImage = "", currentCaption = "", labelText = "Hình ảnh minh họa") {
+      const safeImg = sanitizeImageSrc(currentImage);
+      const isDataUrl = safeImg.startsWith("data:");
+      const kb = isDataUrl ? estimateDataUrlKb(safeImg) : 0;
+      const urlInputVal = isDataUrl ? "" : safeImg;
+      const safeScope = escapeHTML(scope);
+      const safeCol = escapeHTML(collection);
+
+      return `
+        <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/40 p-2.5 space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold text-emerald-900 inline-flex items-center gap-1 shrink-0">
+              <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span>${escapeHTML(labelText)}:</span>
+            </span>
+            <label class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer transition inline-flex items-center gap-1 shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span>${safeImg ? "Đổi ảnh" : "Tải ảnh lên"}</span>
+              <input type="file" accept="image/*" onchange="handleCmsImageFileUpload(event, '${safeScope}', '${safeCol}', ${idx})" class="hidden" />
+            </label>
+            <input type="text" value="${escapeHTML(urlInputVal)}"
+              onchange="handleCmsImageUrlChange('${safeScope}', '${safeCol}', ${idx}, this.value)"
+              onpaste="handleCmsImagePaste(event, '${safeScope}', '${safeCol}', ${idx})"
+              placeholder="${isDataUrl ? `Đã tải ảnh trực tiếp (${kb} KB) — dán link mới hoặc Ctrl+V để thay...` : "Hoặc dán link ảnh (https://...) / bấm Ctrl+V dán ảnh chụp màn hình..."}"
+              class="flex-1 min-w-[200px] px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs focus:border-emerald-500 outline-none" />
+            ${safeImg ? `
+              <button type="button" onclick="clearCmsImage('${safeScope}', '${safeCol}', ${idx})"
+                class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition shrink-0">
+                Xóa ảnh
+              </button>` : ""}
+          </div>
+          ${safeImg ? `
+            <div class="cms-img-preview-row flex flex-wrap items-center gap-3 pt-1">
+              <img src="${escapeHTML(safeImg)}" alt="Xem trước ảnh" data-caption="${escapeHTML(currentCaption || "")}"
+                onclick="openImageLightboxFromEl(this)" title="Bấm để phóng to ảnh"
+                class="cms-img-preview-thumb" />
+              <div class="flex-1 min-w-[180px] space-y-1.5">
+                <input type="text" value="${escapeHTML(currentCaption || "")}"
+                  oninput="handleCmsImageCaptionInput('${safeScope}', '${safeCol}', ${idx}, this.value, this)"
+                  placeholder="Chú thích ảnh (VD: Hình 1. Sơ đồ cơ chế tái bản DNA)..."
+                  class="w-full px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs focus:border-emerald-500 outline-none" />
+                <div class="text-[11px] text-emerald-800">
+                  ${isDataUrl ? `✓ Ảnh nén tối ưu (~${kb} KB) — tự động lưu lên Firebase khi Xuất bản.` : "✓ Đang dùng ảnh qua đường dẫn URL."} Bấm vào ảnh để xem phóng to.
+                </div>
+              </div>
+            </div>` : ""}
+        </div>`;
+    }
+
     function fmtScore(num) {
       return Number(num || 0).toFixed(2).replace(".", ",");
     }
@@ -3655,6 +4011,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                 <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${meta.badge}">${escapeHTML(sec.label || meta.defaultLabel)}</span>
               </div>
               <div class="theory-body">${sec.html}</div>
+              ${renderBioFigureHtml(sec.image, sec.imageCaption)}
             </article>`;
         }).join("");
 
@@ -3681,10 +4038,11 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
             <div class="flashcard-scene mb-5">
               <div onclick="flipFlashcard()" class="flashcard-inner ${AppState.fcFlipped ? 'is-flipped' : ''}">
                 <!-- Front -->
-                <div class="flashcard-face bg-white border-2 border-emerald-200 shadow-lg shadow-emerald-900/5">
-                  <span class="text-[11px] uppercase tracking-widest font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full mb-4">Câu hỏi / Thuật ngữ (Bấm để lật)</span>
+                <div class="flashcard-face bg-white border-2 border-emerald-200 shadow-lg shadow-emerald-900/5 overflow-y-auto">
+                  <span class="text-[11px] uppercase tracking-widest font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full mb-3">Câu hỏi / Thuật ngữ (Bấm để lật)</span>
                   <p class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed">${escapeHTML(card.front)}</p>
-                  <span class="mt-6 text-xs text-slate-400">Chạm vào thẻ để xem đáp án mặt sau</span>
+                  ${renderBioFigureHtml(card.image, card.imageCaption, true)}
+                  <span class="mt-4 text-xs text-slate-400">Chạm vào thẻ để xem đáp án mặt sau</span>
                 </div>
                 <!-- Back -->
                 <div class="flashcard-face flashcard-back bg-gradient-to-br from-emerald-700 to-slate-900 text-white shadow-xl">
@@ -3791,6 +4149,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                   ${isRight ? '✓ Chính xác' : '✕ Chưa đúng'}
                 </span>` : ''}
             </div>
+            ${renderBioFigureHtml(q.image, q.imageCaption)}
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${optsHtml}</div>
             ${isAnswered ? `
               <div class="mt-4 p-4 rounded-xl border ${isRight ? 'bg-emerald-50/70 border-emerald-200' : 'bg-amber-50/80 border-amber-200'} animate-fade-in">
@@ -4074,6 +4433,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                       ${isSubmitted ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isRight ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${isRight ? '+0,25đ' : '0đ'}</span>` : ''}
                     </div>
                   </div>
+                  ${renderBioFigureHtml(q.image, q.imageCaption)}
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                     ${q.options.map((opt, oi) => {
                       let optCls = "border-slate-200 bg-white hover:border-emerald-400 text-slate-700";
@@ -4130,6 +4490,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                     ${isSubmitted ? `<span class="text-xs font-bold px-2.5 py-1 rounded-full ${rightSubCount === 4 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">Đúng ${rightSubCount}/4 ý (+${fmtScore(qPts)}đ)</span>` : ''}
                   </div>
                   <div class="text-sm text-slate-800 leading-relaxed mb-4 bg-slate-50 border border-slate-200/80 rounded-xl p-4">${q.context}</div>
+                  ${renderBioFigureHtml(q.image, q.imageCaption)}
                   <div class="space-y-2.5">
                     ${q.statements.map((st, si) => {
                       const val = stuStmts[si];
@@ -4186,6 +4547,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                       ${isSubmitted ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isRight ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${isRight ? '+0,25đ' : '0đ'}</span>` : ''}
                     </div>
                   </div>
+                  ${renderBioFigureHtml(q.image, q.imageCaption)}
                   <div class="flex flex-wrap items-center gap-3">
                     <label class="text-xs font-semibold text-slate-600">Đáp án của bạn:</label>
                     <input type="text" ${isSubmitted ? 'disabled' : ''} value="${escapeHTML(val)}"
@@ -5038,6 +5400,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                   ${renderMetaPill764(q, "part1")}
                 </div>
                 <p class="font-semibold text-slate-900 leading-relaxed">${escapeHTML(q.question)}</p>
+                ${renderBioFigureHtml(q.image, q.imageCaption)}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   ${(q.options || []).map((opt, oi) => {
                     const isSelected = chosen === oi;
@@ -5073,6 +5436,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
               <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/40 space-y-3">
                 <div class="font-bold text-teal-800 text-sm">Câu ${idx + 1}:</div>
                 <div class="text-sm text-slate-800 leading-relaxed bg-white p-3.5 rounded-xl border border-slate-200">${q.context}</div>
+                ${renderBioFigureHtml(q.image, q.imageCaption)}
                 <div class="space-y-2.5">
                   ${(q.statements || []).map((st, si) => {
                     const userVal = stMap[si];
@@ -5116,6 +5480,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                   ${renderMetaPill764(q, "part3")}
                 </div>
                 <p class="font-semibold text-slate-900 leading-relaxed">${escapeHTML(q.question)}</p>
+                ${renderBioFigureHtml(q.image, q.imageCaption)}
                 <div class="flex flex-wrap items-center gap-2.5">
                   <input type="text" ${submitted ? "disabled" : ""} value="${escapeHTML(val)}"
                     oninput="inputBankExamP3('${escapeHTML(q.id)}', this.value)"
@@ -6009,6 +6374,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                   </div>
                   <textarea rows="4" oninput="AppState.cmsDraftLesson.theory[${idx}].html = this.value"
                     class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono bg-white" placeholder="Hỗ trợ văn bản thuần hoặc HTML (ul, strong, table...)">${escapeHTML(t.html)}</textarea>
+                  ${renderCmsImageField("lesson", "theory", idx, t.image, t.imageCaption, "Hình ảnh minh họa mục kiến thức")}
                 </div>`).join("")}
             </div>
 
@@ -6019,12 +6385,15 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
               </div>
               <div class="space-y-2.5">
                 ${(draft.flashcards || []).map((fc, idx) => `
-                  <div class="grid grid-cols-1 md:grid-cols-12 gap-2 p-3 rounded-xl border border-slate-200 bg-white">
-                    <input type="text" value="${escapeHTML(fc.front)}" oninput="AppState.cmsDraftLesson.flashcards[${idx}].front = this.value"
-                      placeholder="Mặt trước (Câu hỏi / Thuật ngữ)" class="md:col-span-5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
-                    <input type="text" value="${escapeHTML(fc.back)}" oninput="AppState.cmsDraftLesson.flashcards[${idx}].back = this.value"
-                      placeholder="Mặt sau (Đáp án / Nội dung)" class="md:col-span-6 px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
-                    <button onclick="AppState.cmsDraftLesson.flashcards.splice(${idx}, 1); renderCmsEditor();" class="md:col-span-1 text-rose-600 text-xs font-bold hover:underline">Xóa</button>
+                  <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-2">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-2">
+                      <input type="text" value="${escapeHTML(fc.front)}" oninput="AppState.cmsDraftLesson.flashcards[${idx}].front = this.value"
+                        placeholder="Mặt trước (Câu hỏi / Thuật ngữ)" class="md:col-span-5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                      <input type="text" value="${escapeHTML(fc.back)}" oninput="AppState.cmsDraftLesson.flashcards[${idx}].back = this.value"
+                        placeholder="Mặt sau (Đáp án / Nội dung)" class="md:col-span-6 px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                      <button onclick="AppState.cmsDraftLesson.flashcards.splice(${idx}, 1); renderCmsEditor();" class="md:col-span-1 text-rose-600 text-xs font-bold hover:underline">Xóa</button>
+                    </div>
+                    ${renderCmsImageField("lesson", "flashcards", idx, fc.image, fc.imageCaption, "Ảnh minh họa thẻ")}
                   </div>`).join("")}
               </div>
             </div>
@@ -6044,6 +6413,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                 </div>
                 <textarea rows="2" oninput="AppState.cmsDraftLesson.practice[${idx}].question = this.value"
                   class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white font-semibold" placeholder="Nội dung câu hỏi...">${escapeHTML(q.question)}</textarea>
+                ${renderCmsImageField("lesson", "practice", idx, q.image, q.imageCaption, "Hình ảnh câu hỏi")}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   ${["A", "B", "C", "D"].map((lt, oi) => `
                     <div class="flex items-center gap-1.5">
@@ -6183,6 +6553,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                     </div>
                     <input type="text" value="${escapeHTML(q.question)}" oninput="AppState.cmsDraftLesson.exam.part1[${idx}].question = this.value"
                       class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-semibold" placeholder="Nội dung câu hỏi..." />
+                    ${renderCmsImageField("lesson", "exam.part1", idx, q.image, q.imageCaption, "Hình ảnh câu hỏi")}
                     <div class="grid grid-cols-2 gap-1.5">
                       ${["A", "B", "C", "D"].map((lt, oi) => `
                         <input type="text" value="${escapeHTML(q.options[oi] || '')}" oninput="AppState.cmsDraftLesson.exam.part1[${idx}].options[${oi}] = this.value"
@@ -6215,6 +6586,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                     </div>
                     <textarea rows="2" oninput="AppState.cmsDraftLesson.exam.part2[${idx}].context = this.value"
                       class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" placeholder="Đoạn ngữ liệu / Bảng số liệu...">${escapeHTML(q.context)}</textarea>
+                    ${renderCmsImageField("lesson", "exam.part2", idx, q.image, q.imageCaption, "Hình ảnh ngữ liệu / Đồ thị")}
                     ${q.statements.map((st, si) => {
                       const stMeta = getItemMeta764(st, "part2");
                       return `
@@ -6255,6 +6627,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                     </div>
                     <input type="text" value="${escapeHTML(q.question)}" oninput="AppState.cmsDraftLesson.exam.part3[${idx}].question = this.value"
                       class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-semibold" placeholder="Nội dung bài toán trả lời ngắn..." />
+                    ${renderCmsImageField("lesson", "exam.part3", idx, q.image, q.imageCaption, "Hình ảnh bài toán")}
                     <div class="flex flex-wrap items-center gap-2">
                       <input type="text" value="${escapeHTML(q.answer)}" oninput="AppState.cmsDraftLesson.exam.part3[${idx}].answer = this.value"
                         placeholder="Đáp án số (VD: 3900)" class="w-32 px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-mono font-bold bg-white" />
@@ -7760,6 +8133,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                   </div>
                   <input type="text" value="${escapeHTML(q.question)}" oninput="AppState.ebCmsDraftExam.part1[${idx}].question = this.value"
                     class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-semibold" placeholder="Nội dung câu hỏi..." />
+                  ${renderCmsImageField("exam_bank", "part1", idx, q.image, q.imageCaption, "Hình ảnh câu hỏi")}
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                     ${["A", "B", "C", "D"].map((lt, oi) => `
                       <input type="text" value="${escapeHTML((q.options || [])[oi] || '')}" oninput="AppState.ebCmsDraftExam.part1[${idx}].options[${oi}] = this.value"
@@ -7792,6 +8166,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                   </div>
                   <textarea rows="2" oninput="AppState.ebCmsDraftExam.part2[${idx}].context = this.value"
                     class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" placeholder="Đoạn ngữ liệu / Bảng số liệu...">${escapeHTML(q.context)}</textarea>
+                  ${renderCmsImageField("exam_bank", "part2", idx, q.image, q.imageCaption, "Hình ảnh ngữ liệu / Đồ thị")}
                   ${(q.statements || []).map((st, si) => {
                     const stMeta = getItemMeta764(st, "part2");
                     return `
@@ -7832,6 +8207,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
                   </div>
                   <input type="text" value="${escapeHTML(q.question)}" oninput="AppState.ebCmsDraftExam.part3[${idx}].question = this.value"
                     class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-semibold" placeholder="Nội dung bài toán trả lời ngắn..." />
+                  ${renderCmsImageField("exam_bank", "part3", idx, q.image, q.imageCaption, "Hình ảnh bài toán")}
                   <div class="flex flex-wrap items-center gap-2">
                     <input type="text" value="${escapeHTML(q.answer)}" oninput="AppState.ebCmsDraftExam.part3[${idx}].answer = this.value"
                       placeholder="Đáp án số (VD: 3900)" class="w-32 px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-mono font-bold bg-white" />
@@ -7998,8 +8374,12 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         }
       });
 
-      // Phím tắt hỗ trợ Flashcard
+      // Phím tắt hỗ trợ Lightbox ảnh & Flashcard
       document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeImageLightbox();
+          return;
+        }
         if (AppState.user?.role === "student" && AppState.studentMode === "lessons" && AppState.activeLessonTab === "theory" && AppState.flashcardMode) {
           if (e.code === "Space" && e.target.tagName !== "INPUT" && e.target.tagName !== "TEXTAREA") {
             e.preventDefault();
