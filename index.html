@@ -1116,15 +1116,15 @@
                 <span>Xóa bài đang chọn</span>
               </button>
 
-              <label class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer" title="Tạo một bài học mới từ tệp Word (.docx) hoặc PDF (.pdf) kèm toàn bộ hình ảnh">
+              <label class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer" title="Tạo một bài học MỚI từ tệp Word (.docx) hoặc PDF (.pdf) kèm toàn bộ hình ảnh — giữ nguyên các bài cũ">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                <span>Nhập bài mới (Word / PDF)</span>
+                <span>+ Nhập bài mới (Word / PDF)</span>
                 <input type="file" id="wordPdfImportInput" accept=".docx,.pdf" onchange="handleWordPdfImport(event, 'create')" class="hidden" />
               </label>
 
-              <label class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer" title="Cập nhật đè nội dung & hình ảnh từ tệp Word/PDF vào ngay bài học đang mở">
+              <label class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer" title="Ghi đè nội dung & hình ảnh từ tệp Word/PDF vào chính bài học đang mở (muốn thêm bài mới mà giữ bài cũ hãy bấm nút '+ Nhập bài mới')">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                <span>Cập nhật bài đang mở (Word / PDF)</span>
+                <span>Ghi đè bài đang mở (Word / PDF)</span>
                 <input type="file" id="wordPdfUpdateCurrentInput" accept=".docx,.pdf" onchange="handleWordPdfImport(event, 'update')" class="hidden" />
               </label>
 
@@ -1220,15 +1220,15 @@
                 <span>Xóa đề đang chọn</span>
               </button>
 
-              <label class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer" title="Tạo đề thi mới từ tệp Word (.docx) hoặc PDF (.pdf) kèm toàn bộ hình ảnh">
+              <label class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer" title="Tạo ĐỀ THI MỚI từ tệp Word (.docx) hoặc PDF (.pdf) kèm toàn bộ hình ảnh — giữ nguyên các đề cũ">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                <span>Nhập Đề mới (Word / PDF)</span>
+                <span>+ Nhập Đề mới (Word / PDF)</span>
                 <input type="file" id="ebWordPdfImportInput" accept=".docx,.pdf" onchange="handleBankExamWordPdfImport(event, 'create')" class="hidden" />
               </label>
 
-              <label class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer" title="Cập nhật đè câu hỏi & hình ảnh từ tệp Word/PDF vào ngay đề thi đang mở">
+              <label class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer" title="Ghi đè câu hỏi & hình ảnh từ tệp Word/PDF vào chính đề thi đang mở (muốn thêm Đề 2 mà giữ Đề 1 hãy bấm '+ Nhập Đề mới')">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                <span>Cập nhật đề đang mở (Word / PDF)</span>
+                <span>Ghi đè đề đang mở (Word / PDF)</span>
                 <input type="file" id="ebWordPdfUpdateCurrentInput" accept=".docx,.pdf" onchange="handleBankExamWordPdfImport(event, 'update')" class="hidden" />
               </label>
 
@@ -2750,12 +2750,112 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         this.onDataUpdate && this.onDataUpdate("curriculum");
       },
 
+      async upsertLessonInCurriculum(lessonObj) {
+        const copy = JSON.parse(JSON.stringify(lessonObj));
+        if (this.mode === "firebase" && this.db) {
+          const ref = this.db.ref("bio_tqt/curriculum");
+          const res = await ref.transaction((current) => {
+            const list = Array.isArray(current)
+              ? current.filter(Boolean)
+              : (current && typeof current === "object" ? Object.values(current).filter(Boolean) : []);
+            const idx = list.findIndex(l => l && l.id === copy.id);
+            if (idx >= 0) list[idx] = copy;
+            else list.push(copy);
+            return list;
+          });
+          if (!res || !res.committed) {
+            throw new Error("Không thể đồng bộ bài học lên Firebase (giao dịch bị hủy).");
+          }
+          const val = res.snapshot.val();
+          AppState.curriculum = Array.isArray(val) ? val.filter(Boolean) : (val ? Object.values(val).filter(Boolean) : []);
+        } else {
+          const list = Array.isArray(AppState.curriculum) ? [...AppState.curriculum] : [];
+          const idx = list.findIndex(l => l && l.id === copy.id);
+          if (idx >= 0) list[idx] = copy;
+          else list.push(copy);
+          AppState.curriculum = list;
+          localStorage.setItem(LS_KEYS.CURRICULUM, JSON.stringify(list));
+        }
+        this.onDataUpdate && this.onDataUpdate("curriculum");
+      },
+
+      async deleteLessonFromCurriculum(lessonId) {
+        if (!lessonId) return;
+        if (this.mode === "firebase" && this.db) {
+          const ref = this.db.ref("bio_tqt/curriculum");
+          const res = await ref.transaction((current) => {
+            const list = Array.isArray(current)
+              ? current.filter(Boolean)
+              : (current && typeof current === "object" ? Object.values(current).filter(Boolean) : []);
+            return list.filter(l => l && l.id !== lessonId);
+          });
+          if (res && res.committed) {
+            const val = res.snapshot.val();
+            AppState.curriculum = Array.isArray(val) ? val.filter(Boolean) : (val ? Object.values(val).filter(Boolean) : []);
+          }
+        } else {
+          AppState.curriculum = (AppState.curriculum || []).filter(l => l && l.id !== lessonId);
+          localStorage.setItem(LS_KEYS.CURRICULUM, JSON.stringify(AppState.curriculum));
+        }
+        this.onDataUpdate && this.onDataUpdate("curriculum");
+      },
+
       async saveExamBank(examBank) {
         AppState.examBank = examBank;
         if (this.mode === "firebase" && this.db) {
           await this.db.ref("bio_tqt/exam_bank").set(examBank);
         } else {
           localStorage.setItem(LS_KEYS.EXAM_BANK, JSON.stringify(examBank));
+        }
+        this.onDataUpdate && this.onDataUpdate("exam_bank");
+      },
+
+      async upsertExamInBank(examObj) {
+        const copy = JSON.parse(JSON.stringify(examObj));
+        if (this.mode === "firebase" && this.db) {
+          const ref = this.db.ref("bio_tqt/exam_bank");
+          const res = await ref.transaction((current) => {
+            const list = Array.isArray(current)
+              ? current.filter(Boolean)
+              : (current && typeof current === "object" ? Object.values(current).filter(Boolean) : []);
+            const idx = list.findIndex(ex => ex && ex.id === copy.id);
+            if (idx >= 0) list[idx] = copy;
+            else list.push(copy);
+            return list;
+          });
+          if (!res || !res.committed) {
+            throw new Error("Không thể đồng bộ đề thi lên Firebase (giao dịch bị hủy).");
+          }
+          const val = res.snapshot.val();
+          AppState.examBank = Array.isArray(val) ? val.filter(Boolean) : (val ? Object.values(val).filter(Boolean) : []);
+        } else {
+          const list = Array.isArray(AppState.examBank) ? [...AppState.examBank] : [];
+          const idx = list.findIndex(ex => ex && ex.id === copy.id);
+          if (idx >= 0) list[idx] = copy;
+          else list.push(copy);
+          AppState.examBank = list;
+          localStorage.setItem(LS_KEYS.EXAM_BANK, JSON.stringify(list));
+        }
+        this.onDataUpdate && this.onDataUpdate("exam_bank");
+      },
+
+      async deleteExamFromBank(examId) {
+        if (!examId) return;
+        if (this.mode === "firebase" && this.db) {
+          const ref = this.db.ref("bio_tqt/exam_bank");
+          const res = await ref.transaction((current) => {
+            const list = Array.isArray(current)
+              ? current.filter(Boolean)
+              : (current && typeof current === "object" ? Object.values(current).filter(Boolean) : []);
+            return list.filter(ex => ex && ex.id !== examId);
+          });
+          if (res && res.committed) {
+            const val = res.snapshot.val();
+            AppState.examBank = Array.isArray(val) ? val.filter(Boolean) : (val ? Object.values(val).filter(Boolean) : []);
+          }
+        } else {
+          AppState.examBank = (AppState.examBank || []).filter(ex => ex && ex.id !== examId);
+          localStorage.setItem(LS_KEYS.EXAM_BANK, JSON.stringify(AppState.examBank));
         }
         this.onDataUpdate && this.onDataUpdate("exam_bank");
       },
@@ -6352,14 +6452,49 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       }
     }
 
-    function onCmsGradeChange(grade) {
+    function makeUniqueCmsId(prefix = "item") {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function normalizeTitleForCompare(title) {
+      return stripVietnameseDiacritics(String(title || ""))
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+
+    function isDifferentExamOrLessonTitle(curTitle, newTitle) {
+      const a = normalizeTitleForCompare(curTitle);
+      const b = normalizeTitleForCompare(newTitle);
+      if (!a || !b) return false;
+      return a !== b;
+    }
+
+    async function ensureUnsavedLessonHandled() {
+      const draft = AppState.cmsDraftLesson;
+      if (!draft) return;
+      const isUnsavedNew = !(AppState.curriculum || []).some(l => l.id === draft.id);
+      if (!isUnsavedNew && !AppState.cmsImportNotice) return;
+      const msg = isUnsavedNew
+        ? `Bài học mới "${draft.title}" vừa nhập từ Word/PDF chưa được Lưu & Xuất bản!\n\n• Bấm OK để LƯU bài này ngay (tránh bị mất).\n• Bấm Cancel để bỏ qua bản nháp chưa lưu.`
+        : `Nội dung vừa nhập từ tệp "${AppState.cmsImportNotice?.fileName || ""}" cho bài "${draft.title}" chưa được Lưu & Xuất bản!\n\n• Bấm OK để LƯU trước khi chuyển.\n• Bấm Cancel để hủy thay đổi chưa lưu.`;
+      if (confirm(msg)) {
+        await cmsPublishLesson(false);
+      } else {
+        AppState.cmsImportNotice = null;
+      }
+    }
+
+    async function onCmsGradeChange(grade) {
+      await ensureUnsavedLessonHandled();
       AppState.cmsChapter = "";
       AppState.cmsLessonId = null;
       AppState.cmsImportNotice = null;
       cmsSelectGrade(grade);
     }
 
-    function onCmsChapterChange(chapter) {
+    async function onCmsChapterChange(chapter) {
+      await ensureUnsavedLessonHandled();
       AppState.cmsChapter = chapter;
       AppState.cmsImportNotice = null;
       const lessonsInChapter = AppState.curriculum.filter(
@@ -6372,8 +6507,10 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       }
     }
 
-    function onCmsLessonChange(lessonId) {
+    async function onCmsLessonChange(lessonId) {
       if (!lessonId) return;
+      if (lessonId === AppState.cmsDraftLesson?.id) return;
+      await ensureUnsavedLessonHandled();
       AppState.cmsImportNotice = null;
       cmsLoadLessonForEdit(lessonId);
     }
@@ -6445,11 +6582,12 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       if (delBtn) delBtn.disabled = !target;
     }
 
-    function cmsCreateNewLesson() {
+    async function cmsCreateNewLesson() {
+      await ensureUnsavedLessonHandled();
       const grade = AppState.cmsGrade || "12";
       const defaultChapter = AppState.cmsChapter || `Chương mới — Sinh học ${grade}`;
       const newLesson = {
-        id: "lesson_" + Date.now(),
+        id: makeUniqueCmsId("lesson"),
         grade,
         chapter: defaultChapter,
         title: "Bài học mới (Nhập tiêu đề tại đây)",
@@ -6461,7 +6599,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
           { front: "Câu hỏi mặt trước Flashcard?", back: "Đáp án ngắn gọn mặt sau." }
         ],
         practice: [
-          { id: "p2_" + Date.now(), question: "Câu hỏi ôn tập vận dụng mẫu?", options: ["Phương án A", "Phương án B", "Phương án C", "Phương án D"], answer: 0, explanation: "Giải thích bản chất đáp án đúng." }
+          { id: makeUniqueCmsId("p2"), question: "Câu hỏi ôn tập vận dụng mẫu?", options: ["Phương án A", "Phương án B", "Phương án C", "Phương án D"], answer: 0, explanation: "Giải thích bản chất đáp án đúng." }
         ],
         exam: {
           title: "Đề ôn luyện chuẩn CV 7991",
@@ -6472,14 +6610,18 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
           part3: []
         }
       };
-      AppState.cmsImportNotice = null;
-      AppState.curriculum.push(newLesson);
-      AppState.cmsGrade = grade;
-      AppState.cmsChapter = newLesson.chapter;
-      AppState.cmsLessonId = newLesson.id;
-      StorageEngine.saveCurriculum(AppState.curriculum);
-      cmsSelectGrade(newLesson.grade);
-      showToast("Đã tạo bài học mới! Hãy biên soạn và bấm 'Lưu & Xuất bản ngay'.", "info");
+      try {
+        AppState.cmsImportNotice = null;
+        AppState.cmsGrade = grade;
+        AppState.cmsChapter = newLesson.chapter;
+        AppState.cmsLessonId = newLesson.id;
+        await StorageEngine.upsertLessonInCurriculum(newLesson);
+        cmsSelectGrade(newLesson.grade);
+        showToast("Đã tạo bài học mới! Hãy biên soạn và bấm 'Lưu & Xuất bản ngay'.", "info");
+      } catch (err) {
+        console.error("Create lesson error:", err);
+        showToast("Lỗi tạo bài học mới: " + (err.message || err), "error");
+      }
     }
 
     async function cmsDeleteLesson(lessonId) {
@@ -6495,12 +6637,17 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         return;
       }
       if (!confirm("Bạn có chắc muốn xóa vĩnh viễn bài học đang chọn khỏi hệ thống?")) return;
-      AppState.cmsImportNotice = null;
-      const updated = AppState.curriculum.filter(l => l.id !== lessonId);
-      AppState.cmsLessonId = null;
-      await StorageEngine.saveCurriculum(updated);
-      cmsSelectGrade(AppState.cmsGrade);
-      showToast("Đã xóa bài học đang chọn.", "info");
+      try {
+        AppState.cmsImportNotice = null;
+        AppState.cmsLessonId = null;
+        AppState.cmsDraftLesson = null;
+        await StorageEngine.deleteLessonFromCurriculum(lessonId);
+        cmsSelectGrade(AppState.cmsGrade);
+        showToast("Đã xóa bài học đang chọn.", "info");
+      } catch (err) {
+        console.error("Delete lesson error:", err);
+        showToast("Lỗi xóa bài học: " + (err.message || err), "error");
+      }
     }
 
     function cmsDeleteSelectedLesson() {
@@ -6856,16 +7003,28 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
           </div>`;
       }
 
+      const isExistingLesson = (AppState.curriculum || []).some(l => l.id === draft.id);
+      const isUpdateNotice = Boolean(AppState.cmsImportNotice && AppState.cmsImportNotice.mode === "update");
       const importBannerHtml = AppState.cmsImportNotice ? `
-        <div class="mb-5 p-4 rounded-xl bg-teal-50 border border-teal-300 text-teal-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="mb-5 p-4 rounded-xl ${isUpdateNotice ? "bg-amber-50 border border-amber-300 text-amber-950" : "bg-teal-50 border border-teal-300 text-teal-900"} flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div class="text-xs leading-relaxed">
-            <div class="font-extrabold text-sm text-teal-900 mb-0.5">✓ Đã phân tích tự động từ tệp: ${escapeHTML(AppState.cmsImportNotice.fileName)}</div>
+            <div class="font-extrabold text-sm mb-0.5">✓ Đã phân tích tự động từ tệp: ${escapeHTML(AppState.cmsImportNotice.fileName)}</div>
             <div>${escapeHTML(AppState.cmsImportNotice.summary)}</div>
-            <div class="mt-1 text-teal-700 font-semibold">Vui lòng kiểm tra lại các mục bên dưới rồi bấm nút <strong>"Lưu &amp; Xuất bản ngay"</strong> để đồng bộ lên Firebase!</div>
+            <div class="mt-1 font-semibold ${isUpdateNotice ? "text-amber-800" : "text-teal-700"}">
+              ${isUpdateNotice
+                ? `Lưu ý: Nếu muốn giữ lại bài cũ <strong>"${escapeHTML(AppState.cmsImportNotice.overwriteTargetTitle || "")}"</strong>, hãy bấm <strong>"Lưu thành Bài MỚI (giữ bài cũ)"</strong>.`
+                : `Vui lòng kiểm tra lại các mục bên dưới rồi bấm nút <strong>"Lưu &amp; Xuất bản ngay"</strong> để đồng bộ lên Firebase!`}
+            </div>
           </div>
-          <button onclick="cmsPublishLesson()" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
-            Lưu &amp; Xuất bản ngay
-          </button>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            ${isExistingLesson ? `
+              <button onclick="cmsPublishLesson(true)" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">
+                + Lưu thành Bài MỚI (giữ bài cũ)
+              </button>` : ""}
+            <button onclick="cmsPublishLesson(false)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+              ${isUpdateNotice ? "Lưu &amp; Ghi đè bài đang mở" : "Lưu &amp; Xuất bản ngay"}
+            </button>
+          </div>
         </div>` : "";
 
       container.innerHTML = `
@@ -6875,11 +7034,18 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
             <h3 class="font-extrabold text-slate-900 text-base">Biên tập trực tiếp bài học (Live CMS)</h3>
             <p class="text-xs text-slate-500">Mọi thay đổi sau khi bấm "Lưu &amp; Xuất bản ngay" sẽ hiển thị ngay cho học sinh.</p>
           </div>
-          <button onclick="cmsPublishLesson()"
-            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 transition inline-flex items-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-            <span>Lưu &amp; Xuất bản ngay</span>
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            ${isExistingLesson ? `
+              <button onclick="cmsPublishLesson(true)" title="Tạo thành một bài học mới hoàn toàn, giữ nguyên bài học cũ không bị ghi đè"
+                class="px-4 py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-300 text-xs sm:text-sm font-bold transition inline-flex items-center gap-1.5">
+                <span>+ Lưu thành Bài mới (giữ bài cũ)</span>
+              </button>` : ""}
+            <button onclick="cmsPublishLesson(false)"
+              class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 transition inline-flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span>Lưu &amp; Xuất bản ngay</span>
+            </button>
+          </div>
         </div>
 
         <!-- Lesson Metadata -->
@@ -6959,33 +7125,38 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       renderCmsEditor();
     }
 
-    async function cmsPublishLesson() {
+    async function cmsPublishLesson(saveAsNew = false) {
       if (!AppState.cmsDraftLesson) return;
-      const idx = AppState.curriculum.findIndex(l => l.id === AppState.cmsDraftLesson.id);
       const savedCopy = JSON.parse(JSON.stringify(AppState.cmsDraftLesson));
+      if (saveAsNew) {
+        savedCopy.id = makeUniqueCmsId("lesson");
+      }
       if (!savedCopy.chapter || !savedCopy.chapter.trim()) {
         savedCopy.chapter = `Chương mới — Sinh học ${savedCopy.grade || "12"}`;
       }
       if (!savedCopy.title || !savedCopy.title.trim()) {
         savedCopy.title = "Bài học Sinh học chưa đặt tên";
       }
-      if (idx >= 0) {
-        AppState.curriculum[idx] = savedCopy;
-      } else {
-        AppState.curriculum.push(savedCopy);
+      try {
+        AppState.cmsImportNotice = null;
+        AppState.cmsGrade = String(savedCopy.grade);
+        AppState.cmsChapter = savedCopy.chapter;
+        AppState.cmsLessonId = savedCopy.id;
+        AppState.cmsDraftLesson = JSON.parse(JSON.stringify(savedCopy));
+        await StorageEngine.upsertLessonInCurriculum(savedCopy);
+        cmsSelectGrade(AppState.cmsGrade);
+        showToast(
+          saveAsNew
+            ? `Đã lưu thành bài mới "${savedCopy.title}" (giữ nguyên toàn bộ các bài cũ)!`
+            : (StorageEngine.mode === "firebase"
+              ? "Đã lưu & đồng bộ trực tiếp lên Firebase cho tất cả học sinh!"
+              : "Đã lưu & xuất bản thành công (Chế độ Local Demo)!"),
+          "success"
+        );
+      } catch (err) {
+        console.error("Publish lesson error:", err);
+        showToast("Lỗi khi lưu bài học lên Firebase: " + (err.message || err), "error");
       }
-      AppState.cmsImportNotice = null;
-      AppState.cmsGrade = String(savedCopy.grade);
-      AppState.cmsChapter = savedCopy.chapter;
-      AppState.cmsLessonId = savedCopy.id;
-      await StorageEngine.saveCurriculum(AppState.curriculum);
-      cmsSelectGrade(AppState.cmsGrade);
-      showToast(
-        StorageEngine.mode === "firebase"
-          ? "Đã lưu & đồng bộ trực tiếp lên Firebase cho tất cả học sinh!"
-          : "Đã lưu & xuất bản thành công (Chế độ Local Demo)!",
-        "success"
-      );
     }
 
     /* =========================================================================
@@ -7952,7 +8123,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       if (examIntroImg) examObj.image = examIntroImg;
 
       return {
-        id: "lesson_" + Date.now(),
+        id: makeUniqueCmsId("lesson"),
         grade,
         chapter,
         title,
@@ -7993,10 +8164,13 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         return;
       }
 
+      if (mode === "create") {
+        await ensureUnsavedLessonHandled();
+      }
       const isUpdateCurrent = mode === "update" && Boolean(AppState.cmsDraftLesson);
       showToast(
         isUpdateCurrent
-          ? `Đang cập nhật bài đang mở (kèm hình ảnh) từ tệp ${file.name}...`
+          ? `Đang đọc nội dung cập nhật (kèm hình ảnh) từ tệp ${file.name}...`
           : `Đang đọc và tách nội dung bài mới (kèm hình ảnh) từ tệp ${file.name}...`,
         "info"
       );
@@ -8014,8 +8188,26 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         const meta = parsedLesson._importMeta || {};
         delete parsedLesson._importMeta;
 
+        let effectiveUpdate = isUpdateCurrent;
+        let overwriteTargetTitle = "";
+        if (effectiveUpdate && AppState.cmsDraftLesson) {
+          const curTitle = AppState.cmsDraftLesson.title || "";
+          overwriteTargetTitle = curTitle;
+          if (meta.hasTenBai && isDifferentExamOrLessonTitle(curTitle, parsedLesson.title)) {
+            const createNewInstead = confirm(
+              `⚠️ Phát hiện tên bài trong tệp ("${parsedLesson.title}") khác với bài đang mở ("${curTitle}")!\n\n` +
+              `• Bấm OK để TẠO THÀNH BÀI MỚI (giữ nguyên "${curTitle}", không bị mất bài cũ).\n` +
+              `• Bấm Cancel nếu bạn muốn GHI ĐÈ trực tiếp lên "${curTitle}".`
+            );
+            if (createNewInstead) {
+              effectiveUpdate = false;
+              overwriteTargetTitle = "";
+            }
+          }
+        }
+
         let finalLesson = parsedLesson;
-        if (isUpdateCurrent) {
+        if (effectiveUpdate) {
           const cur = JSON.parse(JSON.stringify(AppState.cmsDraftLesson));
           finalLesson = {
             ...cur,
@@ -8054,7 +8246,9 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         AppState.cmsDraftLesson = finalLesson;
         AppState.cmsImportNotice = {
           fileName: file.name,
-          summary: `${isUpdateCurrent ? "[Cập nhật bài đang mở] " : "[Bài mới] "}Khối ${finalLesson.grade} • ${finalLesson.chapter} • ${finalLesson.theory.length} mục Lý thuyết • ${finalLesson.flashcards.length} Flashcard • ${finalLesson.practice.length} câu Vận dụng • ${examCount} câu Đề ôn tập (P.I: ${finalLesson.exam.part1.length}, P.II: ${finalLesson.exam.part2.length}, P.III: ${finalLesson.exam.part3.length})${attachedImgCount ? ` • ${attachedImgCount} hình ảnh trong nội dung` : ""}.`
+          mode: effectiveUpdate ? "update" : "create",
+          overwriteTargetTitle,
+          summary: `${effectiveUpdate ? "[Ghi đè bài đang mở] " : "[Bài mới — giữ nguyên các bài cũ] "}Khối ${finalLesson.grade} • ${finalLesson.chapter} • ${finalLesson.theory.length} mục Lý thuyết • ${finalLesson.flashcards.length} Flashcard • ${finalLesson.practice.length} câu Vận dụng • ${examCount} câu Đề ôn tập (P.I: ${finalLesson.exam.part1.length}, P.II: ${finalLesson.exam.part2.length}, P.III: ${finalLesson.exam.part3.length})${attachedImgCount ? ` • ${attachedImgCount} hình ảnh trong nội dung` : ""}.`
         };
 
         // Tự chuyển sang tab có nội dung vừa cập nhật để giáo viên xem ngay
@@ -8065,8 +8259,8 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         renderCmsDropdowns();
         renderCmsEditor();
         showToast(
-          isUpdateCurrent
-            ? `Đã cập nhật nội dung "${finalLesson.title}"${attachedImgCount ? ` kèm ${attachedImgCount} hình ảnh` : ""}! Bấm "Lưu & Xuất bản ngay" để đồng bộ.`
+          effectiveUpdate
+            ? `Đã nạp nội dung cập nhật cho "${finalLesson.title}"${attachedImgCount ? ` kèm ${attachedImgCount} hình ảnh` : ""}! Bấm "Lưu & Xuất bản" hoặc "+ Lưu thành Bài MỚI" để giữ bài cũ.`
             : `Đã nhập bài học mới "${finalLesson.title}"${attachedImgCount ? ` kèm ${attachedImgCount} hình ảnh` : ""}! Bấm "Lưu & Xuất bản ngay" để đồng bộ.`,
           "success"
         );
@@ -8343,22 +8537,41 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       }
     }
 
-    function onEbCmsGradeChange(grade) {
+    async function ensureUnsavedBankExamHandled() {
+      const draft = AppState.ebCmsDraftExam;
+      if (!draft) return;
+      const isUnsavedNew = !(AppState.examBank || []).some(ex => ex.id === draft.id);
+      if (!isUnsavedNew && !AppState.ebCmsImportNotice) return;
+      const msg = isUnsavedNew
+        ? `Đề thi mới "${draft.title}" vừa nhập từ Word/PDF chưa được Lưu & Xuất bản lên Kho Đề Thi!\n\n• Bấm OK để LƯU đề này ngay (tránh bị mất đề).\n• Bấm Cancel để bỏ qua bản nháp chưa lưu.`
+        : `Nội dung vừa nhập từ tệp "${AppState.ebCmsImportNotice?.fileName || ""}" cho đề "${draft.title}" chưa được Lưu & Xuất bản!\n\n• Bấm OK để LƯU trước khi chuyển.\n• Bấm Cancel để hủy thay đổi chưa lưu.`;
+      if (confirm(msg)) {
+        await cmsPublishBankExam(false);
+      } else {
+        AppState.ebCmsImportNotice = null;
+      }
+    }
+
+    async function onEbCmsGradeChange(grade) {
+      await ensureUnsavedBankExamHandled();
       AppState.ebCmsCategory = "ALL";
       AppState.ebCmsExamId = null;
       AppState.ebCmsImportNotice = null;
       ebCmsSelectGrade(grade);
     }
 
-    function onEbCmsCategoryChange(category) {
+    async function onEbCmsCategoryChange(category) {
+      await ensureUnsavedBankExamHandled();
       AppState.ebCmsCategory = category || "ALL";
       AppState.ebCmsExamId = null;
       AppState.ebCmsImportNotice = null;
       ebCmsSelectGrade(AppState.ebCmsGrade);
     }
 
-    function onEbCmsExamChange(examId) {
+    async function onEbCmsExamChange(examId) {
       if (!examId) return;
+      if (examId === AppState.ebCmsDraftExam?.id) return;
+      await ensureUnsavedBankExamHandled();
       AppState.ebCmsImportNotice = null;
       ebCmsLoadExamForEdit(examId);
     }
@@ -8409,11 +8622,12 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       renderEbCmsEditor();
     }
 
-    function cmsCreateNewBankExam() {
+    async function cmsCreateNewBankExam() {
+      await ensureUnsavedBankExamHandled();
       const grade = AppState.ebCmsGrade || "12";
       const category = (AppState.ebCmsCategory && AppState.ebCmsCategory !== "ALL") ? AppState.ebCmsCategory : "Giữa học kỳ I";
       const newExam = {
-        id: "eb_" + Date.now(),
+        id: makeUniqueCmsId("eb"),
         grade,
         category,
         title: `Đề ${category} — Sinh học ${grade} (Mới)`,
@@ -8421,18 +8635,22 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         durationMinutes: category === "Kiểm tra Thường xuyên" ? 15 : (category === "Ôn thi Tốt nghiệp THPT" ? 50 : 45),
         standard: "QD764",
         part1: [
-          { id: "eb1_" + Date.now(), level: "Biết", competency: "NT", question: "Nhập nội dung câu hỏi Phần I...", options: ["Phương án A", "Phương án B", "Phương án C", "Phương án D"], answer: 0, explanation: "" }
+          { id: makeUniqueCmsId("eb1"), level: "Biết", competency: "NT", question: "Nhập nội dung câu hỏi Phần I...", options: ["Phương án A", "Phương án B", "Phương án C", "Phương án D"], answer: 0, explanation: "" }
         ],
         part2: [],
         part3: []
       };
-      AppState.ebCmsImportNotice = null;
-      AppState.examBank.push(newExam);
-      AppState.ebCmsGrade = grade;
-      AppState.ebCmsExamId = newExam.id;
-      StorageEngine.saveExamBank(AppState.examBank);
-      ebCmsSelectGrade(grade);
-      showToast("Đã tạo đề thi mới trong Kho Đề Thi! Hãy biên soạn rồi bấm 'Lưu & Xuất bản Đề thi ngay'.", "info");
+      try {
+        AppState.ebCmsImportNotice = null;
+        AppState.ebCmsGrade = grade;
+        AppState.ebCmsExamId = newExam.id;
+        await StorageEngine.upsertExamInBank(newExam);
+        ebCmsSelectGrade(grade);
+        showToast("Đã tạo đề thi mới trong Kho Đề Thi! Hãy biên soạn rồi bấm 'Lưu & Xuất bản Đề thi ngay'.", "info");
+      } catch (err) {
+        console.error("Create bank exam error:", err);
+        showToast("Lỗi tạo đề thi mới: " + (err.message || err), "error");
+      }
     }
 
     async function cmsDeleteSelectedBankExam() {
@@ -8452,12 +8670,17 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         return;
       }
       if (!confirm("Bạn có chắc muốn xóa vĩnh viễn đề thi đang chọn khỏi Kho Đề Thi?")) return;
-      AppState.ebCmsImportNotice = null;
-      const updated = (AppState.examBank || []).filter(ex => ex.id !== targetId);
-      AppState.ebCmsExamId = null;
-      await StorageEngine.saveExamBank(updated);
-      ebCmsSelectGrade(AppState.ebCmsGrade);
-      showToast("Đã xóa đề thi khỏi Kho Đề Thi.", "info");
+      try {
+        AppState.ebCmsImportNotice = null;
+        AppState.ebCmsExamId = null;
+        AppState.ebCmsDraftExam = null;
+        await StorageEngine.deleteExamFromBank(targetId);
+        ebCmsSelectGrade(AppState.ebCmsGrade);
+        showToast("Đã xóa đề thi khỏi Kho Đề Thi.", "info");
+      } catch (err) {
+        console.error("Delete bank exam error:", err);
+        showToast("Lỗi xóa đề thi: " + (err.message || err), "error");
+      }
     }
 
     async function resetExamBankToDefault() {
@@ -8470,14 +8693,14 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
 
     function ebCmsAddP1() {
       if (!AppState.ebCmsDraftExam) return;
-      AppState.ebCmsDraftExam.part1.push({ id: "eb1_" + Date.now(), level: "Biết", competency: "NT", question: "", options: ["", "", "", ""], answer: 0, explanation: "" });
+      AppState.ebCmsDraftExam.part1.push({ id: makeUniqueCmsId("eb1"), level: "Biết", competency: "NT", question: "", options: ["", "", "", ""], answer: 0, explanation: "" });
       renderEbCmsEditor();
     }
 
     function ebCmsAddP2() {
       if (!AppState.ebCmsDraftExam) return;
       AppState.ebCmsDraftExam.part2.push({
-        id: "eb2_" + Date.now(),
+        id: makeUniqueCmsId("eb2"),
         context: "<strong>Ngữ liệu mới:</strong> ...",
         statements: [
           { level: "Biết", competency: "NT", text: "Ý a) ...", answer: true, explanation: "" },
@@ -8491,32 +8714,43 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
 
     function ebCmsAddP3() {
       if (!AppState.ebCmsDraftExam) return;
-      AppState.ebCmsDraftExam.part3.push({ id: "eb3_" + Date.now(), level: "Vận dụng", competency: "VD", question: "", answer: "", unit: "", explanation: "" });
+      AppState.ebCmsDraftExam.part3.push({ id: makeUniqueCmsId("eb3"), level: "Vận dụng", competency: "VD", question: "", answer: "", unit: "", explanation: "" });
       renderEbCmsEditor();
     }
 
-    async function cmsPublishBankExam() {
+    async function cmsPublishBankExam(saveAsNew = false) {
       if (!AppState.ebCmsDraftExam) return;
       const savedCopy = JSON.parse(JSON.stringify(AppState.ebCmsDraftExam));
+      if (saveAsNew) {
+        savedCopy.id = makeUniqueCmsId("eb");
+      }
       if (!savedCopy.title || !savedCopy.title.trim()) {
         savedCopy.title = `Đề thi Sinh học ${savedCopy.grade || "12"}`;
       }
       savedCopy.durationMinutes = Math.max(5, Number(savedCopy.durationMinutes) || 45);
-      const idx = (AppState.examBank || []).findIndex(ex => ex.id === savedCopy.id);
-      if (idx >= 0) AppState.examBank[idx] = savedCopy;
-      else AppState.examBank.push(savedCopy);
 
-      AppState.ebCmsImportNotice = null;
-      AppState.ebCmsGrade = String(savedCopy.grade);
-      AppState.ebCmsExamId = savedCopy.id;
-      await StorageEngine.saveExamBank(AppState.examBank);
-      ebCmsSelectGrade(AppState.ebCmsGrade);
-      showToast(
-        StorageEngine.mode === "firebase"
-          ? "Đã lưu & xuất bản đề thi lên Firebase (bio_tqt/exam_bank)!"
-          : "Đã lưu & xuất bản đề thi thành công (Chế độ Local Demo)!",
-        "success"
-      );
+      try {
+        AppState.ebCmsImportNotice = null;
+        AppState.ebCmsGrade = String(savedCopy.grade);
+        if (AppState.ebCmsCategory !== "ALL" && AppState.ebCmsCategory !== savedCopy.category) {
+          AppState.ebCmsCategory = "ALL";
+        }
+        AppState.ebCmsExamId = savedCopy.id;
+        AppState.ebCmsDraftExam = JSON.parse(JSON.stringify(savedCopy));
+        await StorageEngine.upsertExamInBank(savedCopy);
+        ebCmsSelectGrade(AppState.ebCmsGrade);
+        showToast(
+          saveAsNew
+            ? `Đã lưu thành đề mới "${savedCopy.title}" (giữ nguyên toàn bộ các đề cũ)!`
+            : (StorageEngine.mode === "firebase"
+              ? `Đã lưu & xuất bản "${savedCopy.title}" lên Firebase (bio_tqt/exam_bank)!`
+              : "Đã lưu & xuất bản đề thi thành công (Chế độ Local Demo)!"),
+          "success"
+        );
+      } catch (err) {
+        console.error("Publish bank exam error:", err);
+        showToast("Lỗi khi lưu đề thi lên Firebase: " + (err.message || err), "error");
+      }
     }
 
     function parseBankExamFromImportedText(rawText, fileName, htmlHint = "", imageMap = {}) {
@@ -8610,7 +8844,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       }
 
       const examObj = {
-        id: "eb_" + Date.now(),
+        id: makeUniqueCmsId("eb"),
         grade,
         category,
         title,
@@ -8646,10 +8880,13 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         return;
       }
 
+      if (mode === "create") {
+        await ensureUnsavedBankExamHandled();
+      }
       const isUpdateCurrent = mode === "update" && Boolean(AppState.ebCmsDraftExam);
       showToast(
         isUpdateCurrent
-          ? `Đang cập nhật đề đang mở (kèm hình ảnh) từ tệp ${file.name}...`
+          ? `Đang đọc nội dung cập nhật (kèm hình ảnh) từ tệp ${file.name}...`
           : `Đang bóc tách đề mới (kèm hình ảnh) từ tệp ${file.name}...`,
         "info"
       );
@@ -8667,8 +8904,26 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         const meta = parsedExam._importMeta || {};
         delete parsedExam._importMeta;
 
+        let effectiveUpdate = isUpdateCurrent;
+        let overwriteTargetTitle = "";
+        if (effectiveUpdate && AppState.ebCmsDraftExam) {
+          const curTitle = AppState.ebCmsDraftExam.title || "";
+          overwriteTargetTitle = curTitle;
+          if (isDifferentExamOrLessonTitle(curTitle, parsedExam.title)) {
+            const createNewInstead = confirm(
+              `⚠️ Phát hiện tên đề trong tệp ("${parsedExam.title}") khác với đề đang mở ("${curTitle}")!\n\n` +
+              `• Bấm OK để TẠO THÀNH ĐỀ MỚI (giữ nguyên "${curTitle}", không bị mất đề cũ).\n` +
+              `• Bấm Cancel nếu bạn thực sự muốn GHI ĐÈ trực tiếp lên "${curTitle}".`
+            );
+            if (createNewInstead) {
+              effectiveUpdate = false;
+              overwriteTargetTitle = "";
+            }
+          }
+        }
+
         let finalExam = parsedExam;
-        if (isUpdateCurrent) {
+        if (effectiveUpdate) {
           const cur = JSON.parse(JSON.stringify(AppState.ebCmsDraftExam));
           const hasAnyPart = meta.hasPart1 || meta.hasPart2 || meta.hasPart3;
           finalExam = {
@@ -8699,14 +8954,16 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
         AppState.ebCmsDraftExam = finalExam;
         AppState.ebCmsImportNotice = {
           fileName: file.name,
-          summary: `${isUpdateCurrent ? "[Cập nhật đề đang mở] " : "[Đề mới] "}Khối ${finalExam.grade} • ${finalExam.category} • ${finalExam.durationMinutes} phút • Phần I: ${finalExam.part1.length} câu • Phần II: ${finalExam.part2.length} câu • Phần III: ${finalExam.part3.length} câu${attachedImgCount ? ` • ${attachedImgCount} hình ảnh trong nội dung` : ""}.`
+          mode: effectiveUpdate ? "update" : "create",
+          overwriteTargetTitle,
+          summary: `${effectiveUpdate ? "[Ghi đè đề đang mở] " : "[Đề mới — giữ nguyên các đề cũ] "}Khối ${finalExam.grade} • ${finalExam.category} • ${finalExam.durationMinutes} phút • Phần I: ${finalExam.part1.length} câu • Phần II: ${finalExam.part2.length} câu • Phần III: ${finalExam.part3.length} câu${attachedImgCount ? ` • ${attachedImgCount} hình ảnh trong nội dung` : ""}.`
         };
 
         renderEbCmsDropdowns();
         renderEbCmsEditor();
         showToast(
-          isUpdateCurrent
-            ? `Đã cập nhật đề "${finalExam.title}"${attachedImgCount ? ` kèm ${attachedImgCount} hình ảnh` : ""}! Bấm "Lưu & Xuất bản Đề thi ngay" để đồng bộ.`
+          effectiveUpdate
+            ? `Đã nạp nội dung cập nhật cho "${finalExam.title}"${attachedImgCount ? ` kèm ${attachedImgCount} hình ảnh` : ""}! Bấm "Lưu & Ghi đè" hoặc "+ Lưu thành Đề MỚI" để giữ lại đề cũ.`
             : `Đã bóc tách đề mới "${finalExam.title}"${attachedImgCount ? ` kèm ${attachedImgCount} hình ảnh` : ""}! Bấm "Lưu & Xuất bản Đề thi ngay" để đồng bộ.`,
           "success"
         );
@@ -8727,16 +8984,28 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       const levelOpts = (cur) => ["Biết", "Hiểu", "Vận dụng"].map(v => `<option value="${v}" ${cur === v ? 'selected' : ''}>${v}</option>`).join("");
       const compOpts = (cur) => [["NT", "NT — Nhận thức"], ["TH", "TH — Tìm hiểu"], ["VD", "VD — Vận dụng"]].map(([k, lbl]) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${lbl}</option>`).join("");
 
+      const isExistingExam = (AppState.examBank || []).some(ex => ex.id === draft.id);
+      const isUpdateNotice = Boolean(AppState.ebCmsImportNotice && AppState.ebCmsImportNotice.mode === "update");
       const importBanner = AppState.ebCmsImportNotice ? `
-        <div class="mb-5 p-4 rounded-xl bg-teal-50 border border-teal-300 text-teal-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="mb-5 p-4 rounded-xl ${isUpdateNotice ? "bg-amber-50 border border-amber-300 text-amber-950" : "bg-teal-50 border border-teal-300 text-teal-900"} flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div class="text-xs leading-relaxed">
             <div class="font-extrabold text-sm">✓ Đã bóc tách đề thi từ tệp: ${escapeHTML(AppState.ebCmsImportNotice.fileName)}</div>
             <div>${escapeHTML(AppState.ebCmsImportNotice.summary)}</div>
-            <div class="mt-1 font-semibold text-teal-700">Vui lòng kiểm tra câu hỏi &amp; đáp án bên dưới rồi bấm <strong>"Lưu &amp; Xuất bản Đề thi ngay"</strong>.</div>
+            <div class="mt-1 font-semibold ${isUpdateNotice ? "text-amber-800" : "text-teal-700"}">
+              ${isUpdateNotice
+                ? `Lưu ý: Nếu muốn giữ lại đề cũ <strong>"${escapeHTML(AppState.ebCmsImportNotice.overwriteTargetTitle || "")}"</strong> (không bị mất đề 1), hãy bấm <strong>"+ Lưu thành Đề MỚI (giữ đề cũ)"</strong>.`
+                : `Vui lòng kiểm tra câu hỏi &amp; đáp án bên dưới rồi bấm <strong>"Lưu &amp; Xuất bản Đề thi ngay"</strong>.`}
+            </div>
           </div>
-          <button onclick="cmsPublishBankExam()" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
-            Lưu &amp; Xuất bản Đề thi ngay
-          </button>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            ${isExistingExam ? `
+              <button onclick="cmsPublishBankExam(true)" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">
+                + Lưu thành Đề MỚI (giữ đề cũ)
+              </button>` : ""}
+            <button onclick="cmsPublishBankExam(false)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+              ${isUpdateNotice ? "Lưu &amp; Ghi đè đề đang mở" : "Lưu &amp; Xuất bản Đề thi ngay"}
+            </button>
+          </div>
         </div>` : "";
 
       container.innerHTML = `
@@ -8746,11 +9015,18 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
             <h3 class="font-extrabold text-slate-900 text-base">Biên soạn Đề thi (Kho Đề Thi Tổng Hợp)</h3>
             <p class="text-xs text-slate-500">Sau khi bấm xuất bản, học sinh có thể chọn và làm đề ngay tại mục "2. Kho Đề Thi Tổng Hợp".</p>
           </div>
-          <button onclick="cmsPublishBankExam()"
-            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 transition inline-flex items-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-            <span>Lưu &amp; Xuất bản Đề thi ngay</span>
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            ${isExistingExam ? `
+              <button onclick="cmsPublishBankExam(true)" title="Lưu thành một đề thi mới hoàn toàn, giữ nguyên đề cũ không bị ghi đè"
+                class="px-4 py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-300 text-xs sm:text-sm font-bold transition inline-flex items-center gap-1.5">
+                <span>+ Lưu thành Đề mới (giữ đề cũ)</span>
+              </button>` : ""}
+            <button onclick="cmsPublishBankExam(false)"
+              class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 transition inline-flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span>Lưu &amp; Xuất bản Đề thi ngay</span>
+            </button>
+          </div>
         </div>
 
         <!-- Metadata Đề thi -->
@@ -9055,13 +9331,17 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
               renderTeacherDashboard();
             }
           } else if (AppState.activeTeacherTab === "cms" && (changeType === "curriculum" || changeType === "all")) {
-            if (!AppState.cmsImportNotice) {
+            const hasActiveDraft = Boolean(AppState.cmsDraftLesson);
+            const draftStillExists = hasActiveDraft && (AppState.curriculum || []).some(l => l.id === AppState.cmsDraftLesson.id);
+            if (!hasActiveDraft || (!AppState.cmsImportNotice && !draftStillExists)) {
               cmsSelectGrade(AppState.cmsGrade);
             } else {
               renderCmsDropdowns();
             }
           } else if (AppState.activeTeacherTab === "exam_bank" && (changeType === "exam_bank" || changeType === "all")) {
-            if (!AppState.ebCmsImportNotice) {
+            const hasActiveDraft = Boolean(AppState.ebCmsDraftExam);
+            const draftStillExists = hasActiveDraft && (AppState.examBank || []).some(ex => ex.id === AppState.ebCmsDraftExam.id);
+            if (!hasActiveDraft || (!AppState.ebCmsImportNotice && !draftStillExists)) {
               ebCmsSelectGrade(AppState.ebCmsGrade);
             } else {
               renderEbCmsDropdowns();
