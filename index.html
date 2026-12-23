@@ -562,16 +562,16 @@
         </form>
 
         <!-- Teacher Login Form -->
-        <form id="teacherLoginForm" onsubmit="handleTeacherLogin(event)" class="space-y-4 hidden">
+        <form id="teacherLoginForm" onsubmit="handleTeacherLogin(event)" class="space-y-4 hidden" autocomplete="off">
           <div>
             <label for="teacherUserInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Tài khoản quản trị</label>
-            <input id="teacherUserInput" type="text" required value="admin" placeholder="admin"
+            <input id="teacherUserInput" type="text" required autocomplete="username" placeholder="Nhập tài khoản quản trị"
               class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm transition" />
           </div>
 
           <div>
             <label for="teacherPassInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Mật khẩu</label>
-            <input id="teacherPassInput" type="password" required value="123456" placeholder="••••••"
+            <input id="teacherPassInput" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu"
               class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm transition" />
           </div>
 
@@ -584,10 +584,6 @@
             <span>Đăng nhập Quản trị Giáo viên</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
           </button>
-
-          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900">
-            <strong>Tài khoản mặc định:</strong> Tài khoản <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-emerald-200">admin</code> / Mật khẩu <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-emerald-200">123456</code>
-          </div>
         </form>
       </div>
     </div>
@@ -3850,6 +3846,7 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
 
       if (u === TEACHER_CREDENTIALS.username && p === TEACHER_CREDENTIALS.password) {
         errBox.classList.add("hidden");
+        document.getElementById("teacherPassInput").value = "";
         const user = {
           role: "teacher",
           name: "Giáo viên Sinh học",
@@ -3874,6 +3871,8 @@ Giải thích: H = 2A + 3G = 2×900 + 3×600 = 3600.</pre>
       }
       AppState.user = null;
       sessionStorage.removeItem(LS_KEYS.SESSION);
+      const teacherPassEl = document.getElementById("teacherPassInput");
+      if (teacherPassEl) teacherPassEl.value = "";
       document.getElementById("appShell").classList.add("hidden");
       document.getElementById("loginScreen").classList.remove("hidden");
       populateStudentLoginDropdowns();
